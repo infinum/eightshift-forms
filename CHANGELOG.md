@@ -12,7 +12,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ### Fixed
 
-- Fixed reCAPTCHA loading on pages without forms unless **Load Captcha on website load** is enabled ([#672](https://github.com/infinum/eightshift-forms/issues/672)).
+- Fixed reCAPTCHA loading on pages without forms. It still loads site-wide when **Load Captcha on website load** is enabled or the `es_forms_scripts_dependency_captcha` filter supplies custom script dependencies ([#672](https://github.com/infinum/eightshift-forms/issues/672)).
 
 ## [10.7.2]
 

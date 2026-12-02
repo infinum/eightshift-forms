@@ -1,5 +1,6 @@
 let pending;
 
+const loadTimeout = 15000;
 const getApi = (isEnterprise) => (isEnterprise ? window.grecaptcha?.enterprise : window.grecaptcha);
 
 function loadRecaptcha(state) {
@@ -23,7 +24,7 @@ function loadRecaptcha(state) {
 			api.ready(() => resolve());
 		};
 
-		timeout = setTimeout(() => reject(new Error('reCAPTCHA load timed out')), 15000);
+		timeout = setTimeout(() => reject(new Error('reCAPTCHA load timed out')), loadTimeout);
 
 		script = document.createElement('script');
 		script.src = state.getStateCaptchaScriptUrl();
@@ -43,17 +44,36 @@ function loadRecaptcha(state) {
 	return pending;
 }
 
+function waitForReady(api) {
+	let timeout;
+
+	return new Promise((resolve, reject) => {
+		timeout = setTimeout(() => reject(new Error('reCAPTCHA load timed out')), loadTimeout);
+		api.ready(() => resolve());
+	}).finally(() => clearTimeout(timeout));
+}
+
 export async function executeRecaptcha(state, siteKey, action) {
-	if (state.getStateCaptchaScriptUrl()) {
+	const scriptUrl = state.getStateCaptchaScriptUrl();
+
+	if (scriptUrl) {
 		await loadRecaptcha(state);
 	}
 
 	const isEnterprise = state.getStateCaptchaIsEnterprise();
-	const deadline = performance.now() + 5000;
+	let waitForWordPressScript = !scriptUrl;
+	let deadline = performance.now() + 5000;
 	let error = new Error('reCAPTCHA API unavailable');
 
 	do {
-		const api = getApi(isEnterprise);
+		let api = getApi(isEnterprise);
+
+		if (waitForWordPressScript && api?.ready) {
+			await waitForReady(api);
+			waitForWordPressScript = false;
+			deadline = performance.now() + 5000;
+			api = getApi(isEnterprise);
+		}
 
 		if (api?.execute) {
 			try {
