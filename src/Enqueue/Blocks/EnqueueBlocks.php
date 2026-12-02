@@ -341,8 +341,7 @@ class EnqueueBlocks extends AbstractEnqueueBlocks
 					'submitAction' => SettingsHelpers::getOptionValue(SettingsRecaptcha::SETTINGS_CAPTCHA_SUBMIT_ACTION_KEY) ?: SettingsRecaptcha::SETTINGS_CAPTCHA_SUBMIT_ACTION_DEFAULT_KEY, // phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
 					'initAction' => SettingsHelpers::getOptionValue(SettingsRecaptcha::SETTINGS_CAPTCHA_INIT_ACTION_KEY) ?: SettingsRecaptcha::SETTINGS_CAPTCHA_INIT_ACTION_DEFAULT_KEY, // phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
 					'loadOnInit' => EnqueueRecaptcha::shouldLoadSiteWide(),
-					'scriptUrl' => EnqueueRecaptcha::getScriptUrl(),
-					'lazyLoad' => SettingsHelpers::isOptionCheckboxChecked(SettingsRecaptcha::SETTINGS_CAPTCHA_LAZY_LOAD_KEY, SettingsRecaptcha::SETTINGS_CAPTCHA_LAZY_LOAD_KEY),
+					'scriptUrl' => EnqueueRecaptcha::shouldLoadOnDemand() && !\wp_script_is(EnqueueRecaptcha::getScriptHandle(), 'enqueued') ? EnqueueRecaptcha::getScriptUrl() : '',
 					'hideBadge' => SettingsHelpers::isOptionCheckboxChecked(SettingsRecaptcha::SETTINGS_CAPTCHA_HIDE_BADGE_KEY, SettingsRecaptcha::SETTINGS_CAPTCHA_HIDE_BADGE_KEY),
 				],
 			};
@@ -385,7 +384,7 @@ class EnqueueBlocks extends AbstractEnqueueBlocks
 				}
 				break;
 			default:
-				$handle = "{$this->getAssetsPrefix()}-" . EnqueueRecaptcha::CAPTCHA_ENQUEUE_HANDLE;
+				$handle = EnqueueRecaptcha::getScriptHandle();
 				if (\wp_script_is($handle, 'enqueued')) {
 					$output[] = $handle;
 				}

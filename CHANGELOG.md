@@ -8,7 +8,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ### Added
 
-- Added an opt-in **Load reCAPTCHA on demand** setting for free and Enterprise reCAPTCHA. It starts loading as a form approaches the viewport or a visitor interacts with it, and waits for reCAPTCHA before requesting a token if the visitor submits first.
+- Added an opt-in **Load reCAPTCHA on demand** setting for free and Enterprise reCAPTCHA. It starts loading as a form approaches the viewport or a visitor interacts with it, and waits for reCAPTCHA before requesting a token if the visitor submits first. Leave this option off if your consent tool only blocks server-rendered script tags; the default uses the WordPress script handle.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-import { loadRecaptcha, preloadRecaptcha } from './recaptcha-loader';
+import { executeRecaptcha, preloadRecaptcha } from './recaptcha-loader';
 
 import { cookies } from '@eightshift/frontend-libs-tailwind/scripts/helpers';
 import { debounce } from '@eightshift/ui-components/utilities';
@@ -642,8 +642,7 @@ export class Form {
 	 */
 	async executeEnterpriseCaptcha(actionName, siteKey, formId, retry, filter = {}) {
 		try {
-			const api = await loadRecaptcha(this.state);
-			const token = await api.execute(siteKey, { action: actionName });
+			const token = await executeRecaptcha(this.state, siteKey, actionName);
 
 			this.setFormDataCaptcha(
 				{
@@ -694,8 +693,7 @@ export class Form {
 	 */
 	async executeFreeCaptcha(actionName, siteKey, formId, retry, filter = {}) {
 		try {
-			const api = await loadRecaptcha(this.state);
-			const token = await api.execute(siteKey, { action: actionName });
+			const token = await executeRecaptcha(this.state, siteKey, actionName);
 
 			this.setFormDataCaptcha(
 				{

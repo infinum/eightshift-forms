@@ -285,7 +285,7 @@ class SettingsRecaptcha implements ServiceInterface
 									'checkboxLabel' => \__('Load reCAPTCHA on demand', 'eightshift-forms'),
 									'checkboxIsChecked' => SettingsHelpers::isOptionCheckboxChecked(self::SETTINGS_CAPTCHA_LAZY_LOAD_KEY, self::SETTINGS_CAPTCHA_LAZY_LOAD_KEY),
 									'checkboxValue' => self::SETTINGS_CAPTCHA_LAZY_LOAD_KEY,
-									'checkboxHelp' => \__('Load reCAPTCHA when a form approaches the viewport, is interacted with, or is submitted. This does not apply when Load Captcha on website load is enabled.', 'eightshift-forms'),
+									'checkboxHelp' => \__('Load reCAPTCHA near the viewport or on form interaction or submit. Leave off if your consent tool only blocks server-rendered scripts. Site-wide loading and custom script dependencies take priority.', 'eightshift-forms'),
 									'checkboxSingleSubmit' => true,
 									'checkboxAsToggle' => true,
 									'checkboxAsToggleSize' => 'medium',

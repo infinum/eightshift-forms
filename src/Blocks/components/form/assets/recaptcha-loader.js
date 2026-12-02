@@ -1,9 +1,8 @@
 let pending;
-let retryBootstrap = false;
 
 const getApi = (isEnterprise) => (isEnterprise ? window.grecaptcha?.enterprise : window.grecaptcha);
 
-export function loadRecaptcha(state) {
+function loadRecaptcha(state) {
 	if (pending) {
 		return pending;
 	}
@@ -21,16 +20,10 @@ export function loadRecaptcha(state) {
 
 				return;
 			}
-			api.ready(() => resolve(api));
+			api.ready(() => resolve());
 		};
 
 		timeout = setTimeout(() => reject(new Error('reCAPTCHA load timed out')), 15000);
-
-		if (getApi(isEnterprise)?.ready && (!retryBootstrap || getApi(isEnterprise)?.execute)) {
-			ready();
-
-			return;
-		}
 
 		script = document.createElement('script');
 		script.src = state.getStateCaptchaScriptUrl();
@@ -41,8 +34,6 @@ export function loadRecaptcha(state) {
 	})
 		.catch((error) => {
 			script?.remove();
-			// A bootstrap can expose ready() even if its secondary script failed.
-			retryBootstrap = true;
 			pending = undefined;
 
 			throw error;
@@ -52,10 +43,40 @@ export function loadRecaptcha(state) {
 	return pending;
 }
 
+export async function executeRecaptcha(state, siteKey, action) {
+	if (state.getStateCaptchaScriptUrl()) {
+		await loadRecaptcha(state);
+	}
+
+	const isEnterprise = state.getStateCaptchaIsEnterprise();
+	const deadline = performance.now() + 5000;
+	let error = new Error('reCAPTCHA API unavailable');
+
+	do {
+		const api = getApi(isEnterprise);
+
+		if (api?.execute) {
+			try {
+				return await api.execute(siteKey, { action });
+			} catch (executeError) {
+				// With another bootstrap on the page, the API can be ready before our key is registered.
+				if (!executeError?.message?.includes('not loaded in api.js')) {
+					throw executeError;
+				}
+				error = executeError;
+			}
+		}
+
+		await new Promise((resolve) => setTimeout(resolve, 50));
+	} while (performance.now() < deadline);
+
+	throw error;
+}
+
 const observedForms = new WeakSet();
 
 export function preloadRecaptcha(state, form) {
-	if (!form || observedForms.has(form)) {
+	if (!form || !state.getStateCaptchaScriptUrl() || observedForms.has(form)) {
 		return;
 	}
 	observedForms.add(form);
@@ -68,12 +89,6 @@ export function preloadRecaptcha(state, form) {
 	};
 	const controller = new AbortController();
 	let observer;
-
-	if (state.getStateCaptchaLoadOnInit() || !state.getStateCaptchaLazyLoad()) {
-		preload();
-
-		return;
-	}
 
 	for (const event of ['focusin', 'pointerdown', 'keydown']) {
 		form.addEventListener(event, preload, { signal: controller.signal });

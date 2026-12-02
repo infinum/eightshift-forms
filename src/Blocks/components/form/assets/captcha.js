@@ -1,4 +1,4 @@
-import { loadRecaptcha, preloadRecaptcha } from './recaptcha-loader';
+import { executeRecaptcha, preloadRecaptcha } from './recaptcha-loader';
 
 import { prefix, setStateWindow } from './state-init';
 
@@ -61,8 +61,7 @@ export class Captcha {
 		const siteKey = this.state.getStateCaptchaSiteKey();
 
 		try {
-			const api = await loadRecaptcha(this.state);
-			const token = await api.execute(siteKey, { action: actionName });
+			const token = await executeRecaptcha(this.state, siteKey, actionName);
 			await this.formSubmitCaptchaInvisible(token, this.state.getStateCaptchaIsEnterprise(), actionName);
 		} catch (error) {
 			throw new Error(`API response returned fatal error. Function used: "initCaptchaOnLoad". ${error}`);
