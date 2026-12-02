@@ -14,6 +14,7 @@ use EightshiftForms\Helpers\SettingsHelpers;
 use EightshiftForms\Hooks\Variables;
 use EightshiftForms\Captcha\SettingsRecaptcha;
 use EightshiftForms\Config\Config;
+use EightshiftForms\Form\Form;
 use EightshiftForms\Helpers\HooksHelpers;
 use EightshiftFormsVendor\EightshiftLibs\Enqueue\Theme\AbstractEnqueueTheme;
 use EightshiftFormsVendor\EightshiftLibs\Helpers\Helpers;
@@ -37,6 +38,7 @@ class EnqueueRecaptcha extends AbstractEnqueueTheme
 	public function register(): void
 	{
 		\add_action('wp_enqueue_scripts', $this->enqueueScriptsCaptcha(...));
+		\add_filter(Form::FILTER_FORM_COMPONENT_ATTRIBUTES_MODIFICATIONS, $this->enqueueScriptsForForm(...));
 	}
 
 	/**
@@ -71,26 +73,76 @@ class EnqueueRecaptcha extends AbstractEnqueueTheme
 			return;
 		}
 
-		$handle = "{$this->getAssetsPrefix()}-" . self::CAPTCHA_ENQUEUE_HANDLE;
+		$dependencies = $this->getFrontendScriptDependencies();
 
+		$handle = self::getScriptHandle();
+
+		\wp_register_script(
+			$handle,
+			self::getScriptUrl(),
+			$dependencies,
+			$this->getAssetsVersion(),
+			\is_wp_version_compatible('6.3') ? $this->scriptArgs() : $this->scriptInFooter()
+		);
+		// Custom dependencies still require WordPress to control script ordering.
+		if (self::shouldLoadSiteWide() || $dependencies !== []) {
+			\wp_enqueue_script($handle);
+		}
+	}
+
+	/**
+	 * Queue the registered script when a frontend form renders in the default mode.
+	 *
+	 * @param array<string, mixed> $attributes Form component attributes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function enqueueScriptsForForm(array $attributes): array
+	{
+		if (
+			!\is_admin() &&
+			(!\defined('REST_REQUEST') || !\REST_REQUEST) &&
+			!self::shouldLoadOnDemand() &&
+			\apply_filters(SettingsRecaptcha::FILTER_SETTINGS_GLOBAL_IS_VALID_NAME, false)
+		) {
+			\wp_enqueue_script(self::getScriptHandle());
+		}
+
+		return $attributes;
+	}
+
+	/** Get the WordPress script handle used by consent and dependency integrations. */
+	public static function getScriptHandle(): string
+	{
+		return Config::MAIN_PLUGIN_ENQUEUE_ASSETS_PREFIX . '-' . self::CAPTCHA_ENQUEUE_HANDLE;
+	}
+
+	/** Whether to use browser-side loading instead of a WordPress script tag. */
+	public static function shouldLoadOnDemand(): bool
+	{
+		return !self::shouldLoadSiteWide() && SettingsHelpers::isOptionCheckboxChecked(SettingsRecaptcha::SETTINGS_CAPTCHA_LAZY_LOAD_KEY, SettingsRecaptcha::SETTINGS_CAPTCHA_LAZY_LOAD_KEY);
+	}
+
+	/** Whether reCAPTCHA should run on pages without forms. */
+	public static function shouldLoadSiteWide(): bool
+	{
+		return SettingsHelpers::isOptionCheckboxChecked(SettingsRecaptcha::SETTINGS_CAPTCHA_LOAD_ON_INIT_KEY, SettingsRecaptcha::SETTINGS_CAPTCHA_LOAD_ON_INIT_KEY);
+	}
+
+	/** Get the configured reCAPTCHA API URL. */
+	public static function getScriptUrl(): string
+	{
 		$siteKey = SettingsHelpers::getOptionWithConstant(Variables::getGoogleReCaptchaSiteKey(), SettingsRecaptcha::SETTINGS_CAPTCHA_SITE_KEY);
 
 		$isEnterprise = SettingsHelpers::isOptionCheckboxChecked(SettingsRecaptcha::SETTINGS_CAPTCHA_ENTERPRISE_KEY, SettingsRecaptcha::SETTINGS_CAPTCHA_ENTERPRISE_KEY);
 
-		$url = "https://www.google.com/recaptcha/api.js?render={$siteKey}";
+		$siteKey = \rawurlencode($siteKey);
 
 		if ($isEnterprise) {
-			$url = "https://www.google.com/recaptcha/enterprise.js?render={$siteKey}";
+			return "https://www.google.com/recaptcha/enterprise.js?render={$siteKey}";
 		}
 
-		\wp_register_script(
-			$handle,
-			$url,
-			$this->getFrontendScriptDependencies(),
-			$this->getAssetsVersion(),
-			\is_wp_version_compatible('6.3') ? $this->scriptArgs() : $this->scriptInFooter()
-		);
-		\wp_enqueue_script($handle);
+		return "https://www.google.com/recaptcha/api.js?render={$siteKey}";
 	}
 
 	/**
