@@ -2,7 +2,7 @@ import { checkAttr } from '@eightshift/frontend-libs-tailwind/scripts';
 import { form, globeAnchor } from '@eightshift/ui-components/icons';
 import { __ } from '@wordpress/i18n';
 import { FormEditButton } from '../../../components/utils';
-import { Container, ContainerGroup, RichLabel, BaseControl } from '@eightshift/ui-components';
+import { ControlGroup, RichLabel, BaseControl } from '@eightshift/ui-components';
 import { unescapeHTML, upperFirst } from '@eightshift/ui-components/utilities';
 import { useBlockProps } from '@wordpress/block-editor';
 import manifest from '../manifest.json';
@@ -11,7 +11,7 @@ export const FormsEditor = ({ attributes, preview }) => {
 	const { isGeoPreview } = preview;
 
 	const blockProps = useBlockProps({
-		className: 'esf:p-8 es:font-sans',
+		className: 'es:css-reset esf:p-8 esf:font-sans',
 	});
 
 	const formsFormGeolocationAlternatives = checkAttr('formsFormGeolocationAlternatives', attributes, manifest);
@@ -21,18 +21,17 @@ export const FormsEditor = ({ attributes, preview }) => {
 	if (formsFormPostId?.length < 1) {
 		return (
 			<div {...blockProps}>
-				<ContainerGroup className='esf:max-w-sm'>
-					<Container
-						elevated
+				<div className='esf:flex esf:flex-col esf:gap-4 esf:max-w-sm'>
+					<ControlGroup.Item
 						centered
-						compact
-						accent
+						className='esf:min-h-36 esf:py-4!'
+						variant='primary'
 					>
 						<span className='esf:text-xs esf:font-stretch-110% esf:font-normal!'>{__('Eightshift Forms', 'eightshift-forms')}</span>
-					</Container>
+					</ControlGroup.Item>
 
-					<Container centered>{__('Select a form in the block options', 'eightshift-forms')}</Container>
-				</ContainerGroup>
+					<ControlGroup.Item centered>{__('Select a form in the block options', 'eightshift-forms')}</ControlGroup.Item>
+				</div>
 			</div>
 		);
 	}
@@ -41,17 +40,16 @@ export const FormsEditor = ({ attributes, preview }) => {
 
 	return (
 		<div {...blockProps}>
-			<ContainerGroup className='esf:max-w-sm'>
-				<Container
-					elevated
+			<div className='esf:flex esf:flex-col esf:gap-4 esf:max-w-sm'>
+				<ControlGroup.Item
 					centered
-					compact
-					accent
+					className='esf:min-h-36 esf:py-4!'
+					variant='primary'
 				>
 					<span className='esf:text-xs esf:font-stretch-110% esf:font-normal!'>{__('Eightshift Forms', 'eightshift-forms')}</span>
-				</Container>
+				</ControlGroup.Item>
 
-				<Container centered>
+				<ControlGroup.Item centered>
 					<BaseControl
 						icon={form}
 						label={unescapeHTML(formsFormPostIdRaw?.label)}
@@ -62,9 +60,9 @@ export const FormsEditor = ({ attributes, preview }) => {
 					>
 						<FormEditButton formId={formId} />
 					</BaseControl>
-				</Container>
+				</ControlGroup.Item>
 
-				<Container
+				<ControlGroup.Item
 					hidden={!isGeoPreview}
 					centered
 				>
@@ -73,34 +71,32 @@ export const FormsEditor = ({ attributes, preview }) => {
 						label={__('Original form', 'eightshift-forms')}
 						subtitle={__('Geolocation', 'eightshift-forms')}
 					/>
-				</Container>
-			</ContainerGroup>
+				</ControlGroup.Item>
+			</div>
 
-			<ContainerGroup
-				hidden={!isGeoPreview || formsFormGeolocationAlternatives?.length < 1}
-				label={__('Geolocation alternatives', 'eightshift-forms')}
-				className='esf:max-w-sm'
-			>
-				{formsFormGeolocationAlternatives.map((item, index) => {
-					return (
-						<Container
-							key={index}
-							icon={form}
-							label={<span>{__('Eightshift Forms', 'eightshift-forms')}</span>}
-						>
-							<BaseControl
-								icon={form}
-								label={`${item?.form?.label} (${item?.form?.metadata})`}
-								subtitle={item.geoLocation.join(', ')}
-								subtitleClassName='es:font-mono'
-								inline
+			{!(!isGeoPreview || formsFormGeolocationAlternatives?.length < 1) && (
+				<ControlGroup.Section
+					label={__('Geolocation alternatives', 'eightshift-forms')}
+					className='esf:max-w-sm'
+				>
+					{formsFormGeolocationAlternatives.map((item, index) => {
+						return (
+							<ControlGroup.Item
+								key={index}
 							>
-								<FormEditButton formId={item?.form?.id ?? item?.form?.value} />
-							</BaseControl>
-						</Container>
-					);
-				})}
-			</ContainerGroup>
+								<BaseControl
+									icon={form}
+									label={`${item?.form?.label} (${item?.form?.metadata})`}
+									subtitle={<span className='esf:font-mono'>{item.geoLocation.join(', ')}</span>}
+									inline
+								>
+									<FormEditButton formId={item?.form?.id ?? item?.form?.value} />
+								</BaseControl>
+							</ControlGroup.Item>
+						);
+					})}
+				</ControlGroup.Section>
+			)}
 		</div>
 	);
 };

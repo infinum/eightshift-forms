@@ -5,7 +5,7 @@ import { checkAttr } from '@eightshift/frontend-libs-tailwind/scripts';
 import manifest from '../manifest.json';
 import { CONDITIONAL_TAGS_OPERATORS_EXTENDED_LABELS, CONDITIONAL_TAGS_OPERATORS_LABELS } from '../../../components/conditional-tags/components/conditional-tags-labels';
 import globalManifest from '../../../manifest.json';
-import { Container, ContainerGroup, RichLabel } from '@eightshift/ui-components';
+import { ControlGroup, RichLabel } from '@eightshift/ui-components';
 import { visible, warningFill } from '@eightshift/ui-components/icons';
 import { clsx } from '@eightshift/ui-components/utilities';
 
@@ -45,57 +45,54 @@ export const ResultOutputItemEditor = ({ attributes }) => {
 
 	if (!isValidConfiguration) {
 		return (
-			<div className={clsx(blockClass, 'esf:p-8 es:font-sans es:text-sm')}>
-				<ContainerGroup>
-					<Container
-						className='es-uic-theme-orange'
+			<div className={clsx(blockClass, 'es:css-reset esf:p-8 esf:font-sans esf:text-sm')}>
+				<div className='esf:flex esf:flex-col esf:gap-4'>
+					<ControlGroup.Item
+						className='es-uic-theme-orange esf:min-h-36 esf:py-4!'
 						centered
-						elevated
-						compact
-						accent
+						variant='primary'
 					>
 						{__('Result output item', 'eightshift-forms')}
-					</Container>
+					</ControlGroup.Item>
 
-					<Container centered>
+					<ControlGroup.Item centered>
 						<RichLabel
 							icon={warningFill}
 							label={__('Missing configuration options!', 'eightshift-forms')}
 						/>
-					</Container>
-				</ContainerGroup>
+					</ControlGroup.Item>
+				</div>
 			</div>
 		);
 	}
 
 	return (
-		<div className={clsx(blockClass, 'esf:p-8 esf:border esf:border-current/10 esf:border-dashed esf:rounded-md')}>
-			<div className='es:font-sans es:text-sm'>
-				<ContainerGroup>
-					<Container
+		<div className={clsx(blockClass, 'es:css-reset esf:p-8 esf:border esf:border-current/10 esf:border-dashed esf:rounded-md')}>
+			<div className='esf:font-sans esf:text-sm'>
+				<div className='esf:flex esf:flex-col esf:gap-4'>
+					<ControlGroup.Item
 						centered
-						elevated
-						compact
-						accent
+						className='esf:min-h-36 esf:py-4!'
+						variant='primary'
 					>
 						{__('Result output item', 'eightshift-forms')}
-					</Container>
-					<Container centered>
+					</ControlGroup.Item>
+					<ControlGroup.Item centered>
 						<RichLabel
 							icon={visible}
 							label={__('Show', 'eightshift-forms')}
-							className='esf:font-bold! es:text-mauve-600-600'
+							className='esf:font-bold! esf:text-mauve-600'
 						/>
 						&nbsp;
 						{__('if the variable name is', 'eightshift-forms')}
 						&nbsp;
-						<span className='esf:font-medium es:font-mono es:text-mauve-600-600'>{resultOutputItemName}</span>
+						<span className='esf:font-medium esf:font-mono esf:text-mauve-600'>{resultOutputItemName}</span>
 						&nbsp;
 						{__('and variable value', 'eightshift-forms')}
 						&nbsp;
-						<span className='esf:font-medium es:font-mono es:text-mauve-600-600'>{outputName}</span>
-					</Container>
-				</ContainerGroup>
+						<span className='esf:font-medium esf:font-mono esf:text-mauve-600'>{outputName}</span>
+					</ControlGroup.Item>
+				</div>
 			</div>
 
 			<div {...innerBlocksProps} />

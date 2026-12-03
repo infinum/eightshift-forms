@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { FormsEditor } from './components/forms-editor';
 import { FormsOptions } from './components/forms-options';
 
@@ -8,7 +8,7 @@ export const Forms = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<FormsOptions
 					{...props}
 					preview={{
@@ -16,7 +16,7 @@ export const Forms = (props) => {
 						setIsGeoPreview: setIsGeoPreview,
 					}}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<FormsEditor
 				{...props}
 				preview={{

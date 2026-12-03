@@ -3,14 +3,13 @@ import { useSelect } from '@wordpress/data';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { ContainerPanel, InputField, Toggle, Tab, TabList, Tabs, TabPanel, Container, ContainerGroup, OptionSelect } from '@eightshift/ui-components';
+import { Toggle, Tab, TabList, Tabs, TabPanel, Panel, OptionPicker, Input } from '@eightshift/ui-components';
 import { FieldOptions, FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibility } from '../../field/components/field-options';
 import { buttonGhost, checks, chevronLeft, chevronRight, design, fieldPlaceholder, moreH, optionListAlt, requiredAlt, sliders, tag } from '@eightshift/ui-components/icons';
 import { isOptionDisabled, NameField } from './../../utils';
 import { ConditionalTagsOptions } from '../../conditional-tags/components/conditional-tags-options';
 import manifest from '../manifest.json';
 import globalManifest from '../../../manifest.json';
-import { NumberPicker } from '@eightshift/ui-components';
 import { HelpTooltip } from '../../../assets/scripts/help-tooltip';
 
 export const CheckboxesOptions = (attributes) => {
@@ -44,7 +43,7 @@ export const CheckboxesOptions = (attributes) => {
 	}, [countInnerBlocksCheck]);
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -73,7 +72,7 @@ export const CheckboxesOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={checkboxesName}
 						attribute={getAttrKey('checkboxesName', attributes, manifest)}
@@ -84,29 +83,26 @@ export const CheckboxesOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<Container standalone>
-						<OptionSelect
-							icon={optionListAlt}
-							label={__('Show as', 'eightshift-forms')}
-							value={checkboxesShowAs || 'checkboxes'}
-							options={globalManifest.showAsMap.options}
-							disabled={isOptionDisabled(getAttrKey('checkboxesShowAs', attributes, manifest), checkboxesDisabledOptions)}
-							onChange={(value) => setAttributes({ [getAttrKey('checkboxesShowAs', attributes, manifest)]: value === 'checkboxes' ? '' : value })}
-							type='menu'
-							inline
-						/>
-					</Container>
+					<OptionPicker.Menu
+						icon={optionListAlt}
+						label={__('Show as', 'eightshift-forms')}
+						value={checkboxesShowAs || 'checkboxes'}
+						options={globalManifest.showAsMap.options}
+						disabled={isOptionDisabled(getAttrKey('checkboxesShowAs', attributes, manifest), checkboxesDisabledOptions)}
+						onChange={(value) => setAttributes({ [getAttrKey('checkboxesShowAs', attributes, manifest)]: value === 'checkboxes' ? '' : value })}
+						inline
+					/>
 
 					<FieldOptionsVisibility
 						{...props('field', attributes, {
 							fieldDisabledOptions: checkboxesDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptions
 						{...props('field', attributes, {
 							fieldDisabledOptions: checkboxesDisabledOptions,
@@ -117,16 +113,14 @@ export const CheckboxesOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<InputField
-										actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
-										icon={fieldPlaceholder}
-										label={__('Placeholder', 'eightshift-forms')}
-										value={checkboxesPlaceholder}
-										onChange={(value) => setAttributes({ [getAttrKey('checkboxesPlaceholder', attributes, manifest)]: value })}
-										disabled={isOptionDisabled(getAttrKey('checkboxesPlaceholder', attributes, manifest), checkboxesDisabledOptions)}
-									/>
-								</Container>
+								<Input.Text
+									actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
+									icon={fieldPlaceholder}
+									label={__('Placeholder', 'eightshift-forms')}
+									value={checkboxesPlaceholder}
+									onChange={(value) => setAttributes({ [getAttrKey('checkboxesPlaceholder', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('checkboxesPlaceholder', attributes, manifest), checkboxesDisabledOptions)}
+								/>
 							);
 						}}
 						additionalControlsInner={(hasLabel) => {
@@ -135,17 +129,15 @@ export const CheckboxesOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<Toggle
-										icon={buttonGhost}
-										label={__('Show as placeholder', 'eightshift-forms')}
-										checked={checkboxesUseLabelAsPlaceholder}
-										onChange={(value) => {
-											setAttributes({ [getAttrKey('checkboxesPlaceholder', attributes, manifest)]: undefined });
-											setAttributes({ [getAttrKey('checkboxesUseLabelAsPlaceholder', attributes, manifest)]: value });
-										}}
-									/>
-								</Container>
+								<Toggle
+									icon={buttonGhost}
+									label={__('Show as placeholder', 'eightshift-forms')}
+									checked={checkboxesUseLabelAsPlaceholder}
+									onChange={(value) => {
+										setAttributes({ [getAttrKey('checkboxesPlaceholder', attributes, manifest)]: undefined });
+										setAttributes({ [getAttrKey('checkboxesUseLabelAsPlaceholder', attributes, manifest)]: value });
+									}}
+								/>
 							);
 						}}
 					/>
@@ -153,7 +145,7 @@ export const CheckboxesOptions = (attributes) => {
 					{checkboxesShowAs === 'select' && (
 						<>
 							{!checkboxesUseLabelAsPlaceholder && (
-								<InputField
+								<Input.Text
 									help={__('Shown when the field is empty', 'eightshift-forms')}
 									value={checkboxesPlaceholder}
 									onChange={(value) => setAttributes({ [getAttrKey('checkboxesPlaceholder', attributes, manifest)]: value })}
@@ -178,39 +170,37 @@ export const CheckboxesOptions = (attributes) => {
 							fieldDisabledOptions: checkboxesDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptionsLayout
 						{...props('field', attributes, {
 							fieldDisabledOptions: checkboxesDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<ContainerGroup>
-						<Container>
-							<Toggle
-								icon={requiredAlt}
-								label={__('Required', 'eightshift-forms')}
-								checked={checkboxesIsRequired}
-								onChange={(value) => {
-									setAttributes({ [getAttrKey('checkboxesIsRequired', attributes, manifest)]: value });
+				<Panel>
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<Toggle
+							icon={requiredAlt}
+							label={__('Required', 'eightshift-forms')}
+							checked={checkboxesIsRequired}
+							onChange={(value) => {
+								setAttributes({ [getAttrKey('checkboxesIsRequired', attributes, manifest)]: value });
 
-									if (!value) {
-										setAttributes({ [getAttrKey('checkboxesIsRequiredCount', attributes, manifest)]: 1 });
-									}
-								}}
-							/>
-						</Container>
+								if (!value) {
+									setAttributes({ [getAttrKey('checkboxesIsRequiredCount', attributes, manifest)]: 1 });
+								}
+							}}
+						/>
 
-						<Container hidden={!checkboxesIsRequired || checkboxesShowAs === 'radio'}>
-							<NumberPicker
+						{checkboxesIsRequired && checkboxesShowAs !== 'radio' && (
+							<Input.Number
 								icon={checkboxesShowAs === 'select' ? chevronRight : optionListAlt}
 								label={checkboxesShowAs === 'select' ? __('Min. selected options', 'eightshift-forms') : __('Minimum selections', 'eightshift-forms')}
 								value={checkboxesIsRequiredCount}
@@ -221,10 +211,10 @@ export const CheckboxesOptions = (attributes) => {
 								fixedWidth={4}
 								inline
 							/>
-						</Container>
+						)}
 
-						<Container hidden={!checkboxesIsRequired || checkboxesShowAs !== 'select'}>
-							<NumberPicker
+						{checkboxesIsRequired && checkboxesShowAs === 'select' && (
+							<Input.Number
 								icon={chevronLeft}
 								label={__('Max. selected options', 'eightshift-forms')}
 								value={checkboxesDropdownMaxCount}
@@ -235,20 +225,20 @@ export const CheckboxesOptions = (attributes) => {
 								fixedWidth={4}
 								inline
 							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						)}
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
 							conditionalTagsBlockName: checkboxesName,
 							conditionalTagsIsHidden: checkAttr('checkboxesFieldHidden', attributes, manifest),
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

@@ -4,7 +4,7 @@ import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { select, useSelect, dispatch } from '@wordpress/data';
 import { props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { BaseControl, Select, RichLabel, Button, Container, ContainerGroup, ContainerPanel, Modal, ButtonGroup, Tabs, TabList, Tab, TabPanel, TriggeredPopover, HStack } from '@eightshift/ui-components';
+import { BaseControl, OptionPicker, RichLabel, Button, ControlGroup, Panel, Modal, ButtonGroup, Tabs, TabList, Tab, TabPanel, Popover, HStack, PromptPopover } from '@eightshift/ui-components';
 import { data, formAlt, loopMode, reset, swap, warning, moreH, treeAlt2, help, plusCircleFill, trashAlt } from '@eightshift/ui-components/icons';
 import { updateIntegrationBlocks, resetInnerBlocks, syncIntegrationBlocks, clearTransientCache, SettingsButton, LocationsButton } from '../../utils';
 import { getRestUrlByType } from '../../form/assets/state-init';
@@ -62,101 +62,105 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 				}}
 				open={isModalOpen}
 			>
-				<ContainerGroup hidden={added.length < 1}>
-					<Container
-						className='es-uic-theme-green'
-						centered
-						elevated
-						accent
-					>
-						<RichLabel
-							icon={plusCircleFill}
-							label={__('Added fields', 'eightshift-forms')}
-						/>
-					</Container>
-
-					{added.map((item, i) => (
-						<Container
-							key={i}
+				{!(added.length < 1) && (
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<ControlGroup.Item
+							className='es-uic-theme-green'
 							centered
-							compact
+							variant='primary'
 						>
-							{item}
-						</Container>
-					))}
-				</ContainerGroup>
+							<RichLabel
+								icon={plusCircleFill}
+								label={__('Added fields', 'eightshift-forms')}
+							/>
+						</ControlGroup.Item>
 
-				<ContainerGroup hidden={removed.length < 1}>
-					<Container
-						className='es-uic-theme-orange'
-						centered
-						elevated
-						accent
-					>
-						<RichLabel
-							icon={trashAlt}
-							label={__('Removed fields', 'eightshift-forms')}
-						/>
-					</Container>
+						{added.map((item, i) => (
+							<ControlGroup.Item
+								key={i}
+								centered
+								className='esf:min-h-36 esf:py-4!'
+							>
+								{item}
+							</ControlGroup.Item>
+						))}
+					</div>
+				)}
 
-					{removed.map((item, i) => (
-						<Container
-							key={i}
+				{!(removed.length < 1) && (
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<ControlGroup.Item
+							className='es-uic-theme-orange'
 							centered
-							compact
+							variant='primary'
 						>
-							{item}
-						</Container>
-					))}
-				</ContainerGroup>
+							<RichLabel
+								icon={trashAlt}
+								label={__('Removed fields', 'eightshift-forms')}
+							/>
+						</ControlGroup.Item>
 
-				<ContainerGroup hidden={replaced.length < 1}>
-					<Container
-						className='es-uic-theme-blue'
-						centered
-						elevated
-						accent
-					>
-						<RichLabel
-							icon={swap}
-							label={__('Replaced fields', 'eightshift-forms')}
-						/>
-					</Container>
+						{removed.map((item, i) => (
+							<ControlGroup.Item
+								key={i}
+								centered
+								className='esf:min-h-36 esf:py-4!'
+							>
+								{item}
+							</ControlGroup.Item>
+						))}
+					</div>
+				)}
 
-					{replaced.map((item, i) => (
-						<Container
-							key={i}
+				{!(replaced.length < 1) && (
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<ControlGroup.Item
+							className='es-uic-theme-blue'
 							centered
-							compact
+							variant='primary'
 						>
-							{item}
-						</Container>
-					))}
-				</ContainerGroup>
+							<RichLabel
+								icon={swap}
+								label={__('Replaced fields', 'eightshift-forms')}
+							/>
+						</ControlGroup.Item>
 
-				<ContainerGroup hidden={changed.length < 1}>
-					<Container
-						className='es-uic-theme-yellow'
-						centered
-						elevated
-						accent
-					>
-						<RichLabel
-							icon={swap}
-							label={__('Updated fields', 'eightshift-forms')}
-						/>
-					</Container>
+						{replaced.map((item, i) => (
+							<ControlGroup.Item
+								key={i}
+								centered
+								className='esf:min-h-36 esf:py-4!'
+							>
+								{item}
+							</ControlGroup.Item>
+						))}
+					</div>
+				)}
 
-					{changed.map((item, i) => (
-						<Container
-							key={i}
+				{!(changed.length < 1) && (
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<ControlGroup.Item
+							className='es-uic-theme-yellow'
 							centered
-							compact
+							variant='primary'
 						>
-							<code>{Object.keys(item)[0]}</code>: {Object.values(item)[0].join(', ')}
-						</Container>
-					))}
-				</ContainerGroup>
+							<RichLabel
+								icon={swap}
+								label={__('Updated fields', 'eightshift-forms')}
+							/>
+						</ControlGroup.Item>
+
+						{changed.map((item, i) => (
+							<ControlGroup.Item
+								key={i}
+								centered
+								className='esf:min-h-36 esf:py-4!'
+							>
+								<code>{Object.keys(item)[0]}</code>: {Object.values(item)[0].join(', ')}
+							</ControlGroup.Item>
+						))}
+					</div>
+				)}
 			</Modal>
 		);
 	};
@@ -165,7 +169,7 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 
 	return (
 		<>
-			<Tabs>
+			<Tabs align='center'>
 				<TabList>
 					<Tab
 						icon={formAlt}
@@ -184,8 +188,8 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 				</TabList>
 
 				<TabPanel>
-					<ContainerPanel>
-						<Select
+					<Panel>
+						<OptionPicker.Select
 							label={hasSecondLevelSelection ? __('Form group', 'eightshift-forms') : __('Form', 'eightshift-forms')}
 							aria-label={!hasSecondLevelSelection && __('Form to display', 'eightshift-forms')}
 							value={itemId}
@@ -212,7 +216,7 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 							clearable
 						/>
 
-						<Select
+						<OptionPicker.Select
 							hidden={!hasSecondLevelSelection}
 							label={__('Form', 'eightshift-forms')}
 							value={innerId}
@@ -235,31 +239,31 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 							<SettingsButton />
 							<LocationsButton />
 						</ButtonGroup>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<StepMultiflowOptions
 							{...props('step', attributes, {
 								setAttributes,
 								stepMultiflowPostId: postId,
 							})}
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
-						<ContainerGroup>
-							<Container hidden={!hasInnerBlocks}>
+					<Panel>
+						<div className='esf:flex esf:flex-col esf:gap-4'>
+							{hasInnerBlocks && (
 								<BaseControl
 									icon={data}
 									label={__('Integration data', 'eightshift-forms')}
 									inline
 								>
 									<ButtonGroup>
-										<TriggeredPopover
+										<Popover.WithTrigger
 											triggerButtonLabel={__('Clear cache', 'eightshift-forms')}
 											className='esf:max-w-xs esf:p-16'
 										>
@@ -279,7 +283,7 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 												</Button>
 
 												<Button
-													type='selected'
+													type='primary'
 													onClick={() => {
 														// Sync integration blocks.
 														clearTransientCache(block).then((msg) => toast.success(msg));
@@ -289,9 +293,9 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 													{__('Clear', 'eightshift-forms')}
 												</Button>
 											</HStack>
-										</TriggeredPopover>
+										</Popover.WithTrigger>
 
-										<TriggeredPopover
+										<Popover.WithTrigger
 											triggerButtonLabel={__('Sync', 'eightshift-forms')}
 											className='esf:max-w-xs esf:p-16'
 										>
@@ -311,7 +315,7 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 												</Button>
 
 												<Button
-													type='selected'
+													type='primary'
 													onClick={() => {
 														// Sync integration blocks.
 														syncIntegrationBlocks(clientId, postId).then((val) => {
@@ -341,60 +345,39 @@ export const IntegrationsOptions = ({ block, attributes, setAttributes, clientId
 													{__('Sync', 'eightshift-forms')}
 												</Button>
 											</HStack>
-										</TriggeredPopover>
+										</Popover.WithTrigger>
 									</ButtonGroup>
 								</BaseControl>
-							</Container>
+							)}
 
-							<Container
+							<ControlGroup.Item
 								className='es-uic-theme-orange'
-								elevated
-								accent
+								variant='raised'
 							>
 								<BaseControl
 									icon={warning}
 									label={__('Danger zone', 'eightshift-forms')}
 									inline
 								>
-									<TriggeredPopover
+									<PromptPopover
 										triggerButtonLabel={__('Reset form', 'eightshift-forms')}
 										triggerButtonIcon={reset}
-										triggerButtonProps={{
-											className: 'esf:grow',
-										}}
-										className='esf:max-w-xs esf:p-16'
+										triggerButtonProps={{ type: 'primary', className: 'esf:grow' }}
 										wrapperClassName='es-uic-theme-orange'
-									>
-										<RichLabel
-											icon={reset}
-											label={__('Reset form?', 'eightshift-forms')}
-											subtitle={__('Current configuration will be deleted.', 'eightshift-forms')}
-										/>
-
-										<HStack className='esf:justify-end esf:mt-20'>
-											<Button
-												slot='close'
-												type='ghost'
-											>
-												{__('Cancel', 'eightshift-forms')}
-											</Button>
-
-											<Button
-												onClick={() => {
-													// Reset block to original state.
-													resetInnerBlocks(clientId, true);
-												}}
-												type='selected'
-												slot='close'
-											>
-												{__('Reset', 'eightshift-forms')}
-											</Button>
-										</HStack>
-									</TriggeredPopover>
+										icon={reset}
+										label={__('Reset form?', 'eightshift-forms')}
+										subtitle={__('Current configuration will be deleted.', 'eightshift-forms')}
+										primaryLabel={__('Reset', 'eightshift-forms')}
+										secondaryLabel={__('Cancel', 'eightshift-forms')}
+										onPrimary={(close) => {
+											close();
+											resetInnerBlocks(clientId, true);
+										}}
+									/>
 								</BaseControl>
-							</Container>
-						</ContainerGroup>
-					</ContainerPanel>
+							</ControlGroup.Item>
+						</div>
+					</Panel>
 				</TabPanel>
 			</Tabs>
 

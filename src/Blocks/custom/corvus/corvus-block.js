@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { CorvusEditor } from './components/corvus-editor';
 import { CorvusOptions } from './components/corvus-options';
 
 export const Corvus = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<CorvusOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<CorvusEditor {...props} />
 		</>
 	);

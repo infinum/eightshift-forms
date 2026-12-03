@@ -167,6 +167,11 @@ final class Filters
 				'httpRequestTimeout',
 				'locale',
 			],
+			'styles' => [
+				'loadUiFonts',
+				'editorUiComponentsHandle',
+				'adminUiComponentsHandle',
+			],
 			'scripts' => [
 				'dependency' => [
 					'admin',

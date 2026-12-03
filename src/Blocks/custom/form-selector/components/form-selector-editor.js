@@ -21,7 +21,7 @@ export const FormSelectorEditor = ({ clientId, hasInnerBlocks }) => {
 			{!hasInnerBlocks && (
 				<div {...blockProps}>
 					<VStack
-						className='esf:items-center esf:py-8 es:font-sans'
+						className='es:css-reset esf:items-center esf:py-8 esf:font-sans'
 						noWrap
 					>
 						<RichLabel

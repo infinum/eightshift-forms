@@ -1,4 +1,4 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { TalentlyftEditor } from './components/talentlyft-editor';
 import { TalentlyftOptions } from './components/talentlyft-options';
 
@@ -7,13 +7,13 @@ export const Talentlyft = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<TalentlyftOptions
 					{...props}
 					clientId={props.clientId}
 					itemIdKey={itemIdKey}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<TalentlyftEditor
 				{...props}
 				itemIdKey={itemIdKey}

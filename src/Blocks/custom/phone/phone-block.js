@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { PhoneEditor } from './components/phone-editor';
 import { PhoneOptions } from './components/phone-options';
 
 export const Phone = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<PhoneOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<PhoneEditor {...props} />
 		</>
 	);

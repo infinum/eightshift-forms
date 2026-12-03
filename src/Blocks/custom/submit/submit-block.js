@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { SubmitEditor } from './components/submit-editor';
 import { SubmitOptions } from './components/submit-options';
 
 export const Submit = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<SubmitOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<SubmitEditor {...props} />
 		</>
 	);

@@ -1,8 +1,8 @@
 import { __ } from '@wordpress/i18n';
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { FieldEditor } from './components/field-editor';
 import { FieldOptions } from './components/field-options';
-import { BaseControl, Container, ContainerPanel, TriggeredPopover } from '@eightshift/ui-components';
+import { BaseControl, ControlGroup, Panel, Popover } from '@eightshift/ui-components';
 import { form, options } from '@eightshift/ui-components/icons';
 
 export const Field = (props) => {
@@ -10,16 +10,17 @@ export const Field = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
-				<ContainerPanel>
-					<Container standalone>
+			<FormsInspectorControls>
+				<Panel>
+					<ControlGroup.Item standalone>
 						<BaseControl
 							icon={form}
 							label={__('Eightshift Forms', 'eightshift-forms')}
 							inline
 						>
-							<TriggeredPopover
+							<Popover.WithTrigger
 								triggerButtonIcon={options}
+								triggerButtonProps={{ 'aria-label': __('Field options', 'eightshift-forms') }}
 								className='esf:w-xs esf:px-0! esf:pb-0! esf:pt-4!'
 								showArrow
 							>
@@ -27,11 +28,11 @@ export const Field = (props) => {
 									attributes={attributes}
 									setAttributes={setAttributes}
 								/>
-							</TriggeredPopover>
+							</Popover.WithTrigger>
 						</BaseControl>
-					</Container>
-				</ContainerPanel>
-			</InspectorControls>
+					</ControlGroup.Item>
+				</Panel>
+			</FormsInspectorControls>
 			<FieldEditor
 				attributes={attributes}
 				children={children}

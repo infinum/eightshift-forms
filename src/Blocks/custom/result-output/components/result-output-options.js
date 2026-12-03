@@ -2,7 +2,7 @@
 
 import { __ } from '@wordpress/i18n';
 import { checkAttr, fetchFromWpRest, getAttrKey } from '@eightshift/frontend-libs-tailwind/scripts';
-import { AsyncSelect, ContainerPanel, Toggle } from '@eightshift/ui-components';
+import { OptionPicker, Panel, Toggle } from '@eightshift/ui-components';
 import { visibilityAlt } from '@eightshift/ui-components/icons';
 import { getUtilsIcons } from '../../../components/form/assets/state-init';
 import manifest from '../manifest.json';
@@ -15,8 +15,8 @@ export const ResultOutputOptions = ({ attributes, setAttributes }) => {
 	const resultOutputHide = checkAttr('resultOutputHide', attributes, manifest);
 
 	return (
-		<ContainerPanel>
-			<AsyncSelect
+		<Panel>
+			<OptionPicker.SelectAsync
 				label={__('Result Output', 'eightshift-forms')}
 				value={Object.keys(resultOutputPostIdRaw ?? {}).length ? resultOutputPostIdRaw : { id: resultOutputPostId }}
 				fetchFunction={fetchFromWpRest(esFormsLocalization?.postTypes?.results, {
@@ -43,7 +43,7 @@ export const ResultOutputOptions = ({ attributes, setAttributes }) => {
 				}}
 			/>
 
-			<AsyncSelect
+			<OptionPicker.SelectAsync
 				label={__('Connected Form', 'eightshift-forms')}
 				value={Object.keys(resultOutputFormPostIdRaw ?? {}).length ? resultOutputFormPostIdRaw : { id: resultOutputFormPostId }}
 				fetchFunction={fetchFromWpRest(esFormsLocalization?.postTypes?.forms, {
@@ -97,6 +97,6 @@ export const ResultOutputOptions = ({ attributes, setAttributes }) => {
 				checked={resultOutputHide}
 				onChange={(value) => setAttributes({ [getAttrKey('resultOutputHide', attributes, manifest)]: value })}
 			/>
-		</ContainerPanel>
+		</Panel>
 	);
 };

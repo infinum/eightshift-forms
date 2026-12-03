@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { TextareaEditor } from './components/textarea-editor';
 import { TextareaOptions } from './components/textarea-options';
 
 export const Textarea = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<TextareaOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<TextareaEditor {...props} />
 		</>
 	);

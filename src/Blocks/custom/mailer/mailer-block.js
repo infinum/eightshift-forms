@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { MailerEditor } from './components/mailer-editor';
 import { MailerOptions } from './components/mailer-options';
 
 export const Mailer = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<MailerOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<MailerEditor {...props} />
 		</>
 	);
