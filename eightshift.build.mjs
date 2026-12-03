@@ -1,0 +1,134 @@
+import { createHash } from 'node:crypto';
+import { readFile, rename, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { processCss } from '@eightshift/frontend-libs-tailwind/bun/css.mjs';
+import { generateDiscovery } from '@eightshift/frontend-libs-tailwind/bun/discovery.mjs';
+import { prepareSharedFonts } from '@eightshift/frontend-libs-tailwind/bun/shared-fonts.mjs';
+import { defineThemeBuild } from '@eightshift/frontend-libs-tailwind/bun/theme-build.mjs';
+import postcss from 'postcss';
+
+const blocks = 'src/Blocks';
+const assets = `${blocks}/assets`;
+const root = import.meta.dirname;
+const uiStyles = ['ui-components-editor', 'ui-components-admin'];
+const mandatory = 'applicationBlocksFrontendMandatory';
+const groups = ['components', 'custom'];
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const hash = (bytes) => sha256(bytes).slice(0, 20);
+let browserDiscovery;
+
+async function compileStyles(stage, surface, name, entry, responsive) {
+	const scanFiles = responsive ? [responsive] : [];
+	const additional = await Array.fromAsync(new Bun.Glob(`${blocks}/{components,custom}/**/styles-${surface}.css`).scan({ cwd: root }));
+	await processCss({
+		projectDir: root,
+		outputFile: join(stage, 'css', `${name}.css`),
+		files: [{ file: `${assets}/styles/${entry}.css`, scan: surface !== 'frontend-mandatory', scanFiles, sources: [{ pattern: '.bun-pilot/**', negated: true }] }, ...additional.sort()],
+		production: true,
+	});
+}
+
+export default defineThemeBuild({
+	root,
+	publicPrefix: '/wp-content/plugins/eightshift-forms/public/',
+	wordpressVersion: '7.0',
+	entries: {
+		frontend: `${assets}/application-blocks-frontend.js`,
+		admin: `${assets}/application-admin.js`,
+		editor: `${assets}/application-blocks-editor.js`,
+	},
+	editor: {
+		entry: 'editor',
+		filename: 'applicationBlocksEditor.js',
+		sharing: 'unified',
+		discovery: { filter: /[/\\]blocks-editor\.js$/ },
+	},
+	discovery: false,
+	createPlugins: () => [{
+		name: 'forms-browser-discovery',
+		setup(builder) {
+			builder.onResolve({ filter: /^eightshift:forms-browser-discovery$/ }, () => ({ path: browserDiscovery }));
+		},
+	}],
+	async css({ stage, responsive }) {
+		browserDiscovery = join(stage, 'discovery/forms-browser.mjs');
+		await Promise.all([
+			...uiStyles.map((name) => processCss({
+				projectDir: root,
+				files: [`${assets}/styles/${name}.css`],
+				outputFile: join(stage, 'css', `${name}.css`),
+				production: true,
+			})),
+			compileStyles(stage, 'frontend', 'applicationBlocksFrontend', 'blocks-frontend', responsive.frontend),
+			compileStyles(stage, 'editor', 'applicationBlocksEditor', 'blocks-editor', responsive.editor),
+			compileStyles(stage, 'admin', 'applicationAdmin', 'admin', responsive.editor),
+			compileStyles(stage, 'frontend-mandatory', mandatory, 'blocks-frontend-mandatory'),
+			generateDiscovery({
+				root,
+				output: browserDiscovery,
+				definitions: groups.flatMap((group) => [
+					{ name: `${group}Frontend`, directory: `${blocks}/${group}`, pattern: /assets\/index\.js$/ },
+					{ name: `${group}Admin`, directory: `${blocks}/${group}`, pattern: /assets-admin\/index\.js$/ },
+				]),
+			}),
+		]);
+	},
+	removeUnreferencedStyles: true,
+	async publication({ outdir, publicationRoot }) {
+		// Use the upstream extractor, but compile font CSS outside the release: PHP owns the declarations.
+		const fontStage = join(outdir, 'forms-fonts');
+		await processCss({ projectDir: root, files: [`${assets}/styles/ui-fonts.css`], outputFile: join(fontStage, 'ui-fonts.css'), production: true });
+		const fonts = await prepareSharedFonts({ root, flatDir: fontStage });
+		// UI Components 9.0.1 only declares DM Mono in its font manifest. Promote the
+		// remaining Allo face using the same content-addressed shared font contract.
+		const sharedManifest = fonts.extraFiles.find(({ destination }) => destination === 'shared-fonts.json');
+		const metadata = JSON.parse(await readFile(sharedManifest.source, 'utf8'));
+		const residual = postcss.parse(await readFile(join(fontStage, 'ui-fonts.css'), 'utf8'));
+		const allo = residual.nodes.filter((rule) => rule.type === 'atrule' && rule.name === 'font-face');
+		if (allo.length) {
+			const [face] = allo;
+			const family = face.nodes.find((node) => node.type === 'decl' && node.prop === 'font-family');
+			const source = face.nodes.find((node) => node.type === 'decl' && node.prop === 'src');
+			const match = source?.value.match(/^url\(["']?(?:\.\/)?([a-f0-9]{20}\.woff2)["']?\)\s*format\(["']woff2["']\)$/);
+			if (allo.length !== 1 || family?.value.replace(/["']/g, '') !== 'Allo' || !match) {
+				throw new Error('Unexpected non-shared font in the Forms UI font stylesheet');
+			}
+			const font = join(fontStage, match[1]);
+			const hash = sha256(await readFile(font));
+			const file = `fonts/${hash}.woff2`;
+			source.value = `url("./${file}") format("woff2")`;
+			metadata.fonts.push({ hash, file });
+			metadata.css += `\n${face.toString()}`;
+			await writeFile(sharedManifest.source, JSON.stringify(metadata, null, 2));
+			fonts.extraFiles.push({ source: font, destination: file });
+		}
+
+		const uiAliases = Object.fromEntries(await Promise.all(uiStyles.map(async (name) => {
+			const path = join(publicationRoot, 'css', `${name}.css`);
+			const hashed = `css/${name}-${hash(await readFile(path))}.css`;
+			await rename(path, join(publicationRoot, hashed));
+			return [`${name}.css`, hashed];
+		})));
+		const mandatoryCss = join(publicationRoot, 'css', `${mandatory}.css`);
+		const version = hash(await readFile(mandatoryCss));
+		const script = 'globalThis.EightshiftForms ??= {};\n';
+		const scriptName = `${mandatory}-${hash(script)}.js`;
+		const metadataName = `${mandatory}.asset.json`;
+		await Promise.all([
+			rename(mandatoryCss, join(publicationRoot, `css/${mandatory}-${version}.css`)),
+			writeFile(join(publicationRoot, scriptName), script),
+			writeFile(join(publicationRoot, metadataName), `${JSON.stringify({ dependencies: [], version })}\n`),
+		]);
+		return {
+			extraFiles: fonts.extraFiles,
+			aliases: {
+				...fonts.aliases,
+				...uiAliases,
+				[`${mandatory}.css`]: `css/${mandatory}-${version}.css`,
+				[`${mandatory}.js`]: scriptName,
+				[`${mandatory}.json`]: metadataName,
+				[metadataName]: metadataName,
+			},
+		};
+	},
+});

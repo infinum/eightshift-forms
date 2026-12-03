@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { DateEditor } from './components/date-editor';
 import { DateOptions } from './components/date-options';
 
 export const Date = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<DateOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<DateEditor {...props} />
 		</>
 	);

@@ -4,7 +4,7 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { checkAttr, getAttrKey, props, getOption } from '@eightshift/frontend-libs-tailwind/scripts';
 import { FieldOptions, FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibility } from '../../field/components/field-options';
-import { ContainerPanel, InputField, Toggle, ContainerGroup, Tab, TabList, Tabs, TabPanel, Container, OptionSelect, BaseControl } from '@eightshift/ui-components';
+import { Panel, Input, Toggle, ControlGroup, Tab, TabList, Tabs, TabPanel, OptionPicker, BaseControl } from '@eightshift/ui-components';
 import { checks, fieldPlaceholder, fieldValue, googleTagManager, options, regex, buttonGhost, design, moreH, requiredAlt, sliders, tag, itemSelect, none, visible, codeVariable, externalLink } from '@eightshift/ui-components/icons';
 import { isOptionDisabled, NameField } from '../../utils';
 import { ConditionalTagsOptions } from '../../conditional-tags/components/conditional-tags-options';
@@ -43,7 +43,7 @@ export const DateOptions = (attributes) => {
 	}
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -72,7 +72,7 @@ export const DateOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={dateName}
 						attribute={getAttrKey('dateName', attributes, manifest)}
@@ -83,67 +83,59 @@ export const DateOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<ContainerGroup>
-						<Container>
-							<OptionSelect
-								icon={options}
-								label={__('Mode', 'eightshift-forms')}
-								value={dateType}
-								options={getOption('dateType', attributes, manifest)}
-								disabled={isOptionDisabled(getAttrKey('dateType', attributes, manifest), dateDisabledOptions)}
-								onChange={(value) => setAttributes({ [getAttrKey('dateType', attributes, manifest)]: value })}
-								inline
-							/>
-						</Container>
-
-						<Container>
-							<OptionSelect
-								icon={itemSelect}
-								label={__('Selection', 'eightshift-forms')}
-								value={dateMode}
-								options={getOption('dateMode', attributes, manifest)}
-								disabled={isOptionDisabled(getAttrKey('dateMode', attributes, manifest), dateDisabledOptions)}
-								onChange={(value) => setAttributes({ [getAttrKey('dateMode', attributes, manifest)]: value })}
-								inline
-							/>
-						</Container>
-					</ContainerGroup>
-
-					<Container standalone>
-						<InputField
-							icon={fieldValue}
-							label={__('Initial value', 'eightshift-forms')}
-							placeholder={dateType === 'date' ? __('e.g. 2026-05-20', 'eightshift-forms') : __('e.g. 2026-05-20 14:30', 'eightshift-forms')}
-							value={dateValue}
-							onChange={(value) => setAttributes({ [getAttrKey('dateValue', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('dateValue', attributes, manifest), dateDisabledOptions)}
-							monospaceFont
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<OptionPicker.Buttons
+							icon={options}
+							label={__('Mode', 'eightshift-forms')}
+							value={dateType}
+							options={getOption('dateType', attributes, manifest)}
+							disabled={isOptionDisabled(getAttrKey('dateType', attributes, manifest), dateDisabledOptions)}
+							onChange={(value) => setAttributes({ [getAttrKey('dateType', attributes, manifest)]: value })}
 							inline
 						/>
-					</Container>
 
-					<ContainerGroup>
+						<OptionPicker.Buttons
+							icon={itemSelect}
+							label={__('Selection', 'eightshift-forms')}
+							value={dateMode}
+							options={getOption('dateMode', attributes, manifest)}
+							disabled={isOptionDisabled(getAttrKey('dateMode', attributes, manifest), dateDisabledOptions)}
+							onChange={(value) => setAttributes({ [getAttrKey('dateMode', attributes, manifest)]: value })}
+							inline
+						/>
+					</div>
+
+					<Input.Text
+						icon={fieldValue}
+						label={__('Initial value', 'eightshift-forms')}
+						placeholder={dateType === 'date' ? __('e.g. 2026-05-20', 'eightshift-forms') : __('e.g. 2026-05-20 14:30', 'eightshift-forms')}
+						value={dateValue}
+						onChange={(value) => setAttributes({ [getAttrKey('dateValue', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('dateValue', attributes, manifest), dateDisabledOptions)}
+						monospaceFont
+						inline
+					/>
+
+					<div className='esf:flex esf:flex-col esf:gap-4'>
 						<FieldOptionsVisibility
 							{...props('field', attributes, {
 								fieldDisabledOptions: dateDisabledOptions,
 							})}
 						/>
 
-						<Container>
-							<Toggle
-								icon={none}
-								label={__('Disabled', 'eightshift-forms')}
-								checked={dateIsDisabled}
-								onChange={(value) => setAttributes({ [getAttrKey('dateIsDisabled', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('dateIsDisabled', attributes, manifest), dateDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						<Toggle
+							icon={none}
+							label={__('Disabled', 'eightshift-forms')}
+							checked={dateIsDisabled}
+							onChange={(value) => setAttributes({ [getAttrKey('dateIsDisabled', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('dateIsDisabled', attributes, manifest), dateDisabledOptions)}
+						/>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptions
 						{...props('field', attributes, {
 							fieldDisabledOptions: dateDisabledOptions,
@@ -154,16 +146,14 @@ export const DateOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<InputField
-										actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
-										icon={fieldPlaceholder}
-										label={__('Placeholder', 'eightshift-forms')}
-										value={datePlaceholder}
-										onChange={(value) => setAttributes({ [getAttrKey('datePlaceholder', attributes, manifest)]: value })}
-										disabled={isOptionDisabled(getAttrKey('datePlaceholder', attributes, manifest), dateDisabledOptions)}
-									/>
-								</Container>
+								<Input.Text
+									actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
+									icon={fieldPlaceholder}
+									label={__('Placeholder', 'eightshift-forms')}
+									value={datePlaceholder}
+									onChange={(value) => setAttributes({ [getAttrKey('datePlaceholder', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('datePlaceholder', attributes, manifest), dateDisabledOptions)}
+								/>
 							);
 						}}
 						additionalControlsInner={(hasLabel) => {
@@ -172,23 +162,21 @@ export const DateOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<Toggle
-										icon={buttonGhost}
-										label={__('Show as placeholder', 'eightshift-forms')}
-										checked={dateUseLabelAsPlaceholder}
-										onChange={(value) => {
-											if (value) {
-												setAttributes({
-													[getAttrKey('datePlaceholder', attributes, manifest)]: undefined,
-													[getAttrKey('dateUseLabelAsPlaceholder', attributes, manifest)]: value,
-												});
-											} else {
-												setAttributes({ [getAttrKey('dateUseLabelAsPlaceholder', attributes, manifest)]: value });
-											}
-										}}
-									/>
-								</Container>
+								<Toggle
+									icon={buttonGhost}
+									label={__('Show as placeholder', 'eightshift-forms')}
+									checked={dateUseLabelAsPlaceholder}
+									onChange={(value) => {
+										if (value) {
+											setAttributes({
+												[getAttrKey('datePlaceholder', attributes, manifest)]: undefined,
+												[getAttrKey('dateUseLabelAsPlaceholder', attributes, manifest)]: value,
+											});
+										} else {
+											setAttributes({ [getAttrKey('dateUseLabelAsPlaceholder', attributes, manifest)]: value });
+										}
+									}}
+								/>
 							);
 						}}
 					/>
@@ -198,76 +186,67 @@ export const DateOptions = (attributes) => {
 							fieldDisabledOptions: dateDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptionsLayout
 						{...props('field', attributes, {
 							fieldDisabledOptions: dateDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<Container standalone>
-						<Toggle
-							icon={requiredAlt}
-							label={__('Required', 'eightshift-forms')}
-							checked={dateIsRequired}
-							onChange={(value) => setAttributes({ [getAttrKey('dateIsRequired', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('dateIsRequired', attributes, manifest), dateDisabledOptions)}
-						/>
-					</Container>
+				<Panel>
+					<Toggle
+						icon={requiredAlt}
+						label={__('Required', 'eightshift-forms')}
+						checked={dateIsRequired}
+						onChange={(value) => setAttributes({ [getAttrKey('dateIsRequired', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('dateIsRequired', attributes, manifest), dateDisabledOptions)}
+					/>
 
-					<Container standalone>
-						<OptionSelect
-							icon={regex}
-							label={__('Match pattern', 'eightshift-forms')}
-							options={dateValidationPatternOptions}
-							value={dateValidationPattern}
-							onChange={(value) => setAttributes({ [getAttrKey('dateValidationPattern', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('dateValidationPattern', attributes, manifest), dateDisabledOptions)}
-							type='menu'
+					<OptionPicker.Menu
+						icon={regex}
+						label={__('Match pattern', 'eightshift-forms')}
+						options={dateValidationPatternOptions}
+						value={dateValidationPattern}
+						onChange={(value) => setAttributes({ [getAttrKey('dateValidationPattern', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('dateValidationPattern', attributes, manifest), dateDisabledOptions)}
+					inline
+					/>
+				</Panel>
+			</TabPanel>
+
+			<TabPanel>
+				<Panel>
+					<ControlGroup.Section label={__('Formats', 'eightshift-forms')}>
+						<Input.Text
+							label={__('Display', 'eightshift-forms')}
+							icon={visible}
+							value={datePreviewFormat}
+							placeholder={manifest.formats[dateType].preview}
+							onChange={(value) => setAttributes({ [getAttrKey('datePreviewFormat', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('datePreviewFormat', attributes, manifest), dateDisabledOptions)}
+							monospaceFont
 							inline
 						/>
-					</Container>
-				</ContainerPanel>
-			</TabPanel>
 
-			<TabPanel>
-				<ContainerPanel>
-					<ContainerGroup label={__('Formats', 'eightshift-forms')}>
-						<Container>
-							<InputField
-								label={__('Display', 'eightshift-forms')}
-								icon={visible}
-								value={datePreviewFormat}
-								placeholder={manifest.formats[dateType].preview}
-								onChange={(value) => setAttributes({ [getAttrKey('datePreviewFormat', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('datePreviewFormat', attributes, manifest), dateDisabledOptions)}
-								monospaceFont
-								inline
-							/>
-						</Container>
+						<Input.Text
+							icon={codeVariable}
+							label={__('Output', 'eightshift-forms')}
+							value={dateOutputFormat}
+							placeholder={manifest.formats[dateType].output}
+							onChange={(value) => setAttributes({ [getAttrKey('dateOutputFormat', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('dateOutputFormat', attributes, manifest), dateDisabledOptions)}
+							monospaceFont
+							inline
+						/>
 
-						<Container>
-							<InputField
-								icon={codeVariable}
-								label={__('Output', 'eightshift-forms')}
-								value={dateOutputFormat}
-								placeholder={manifest.formats[dateType].output}
-								onChange={(value) => setAttributes({ [getAttrKey('dateOutputFormat', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('dateOutputFormat', attributes, manifest), dateDisabledOptions)}
-								monospaceFont
-								inline
-							/>
-						</Container>
-
-						<Container compact>
+						<ControlGroup.Item className='esf:min-h-36 esf:py-4!'>
 							<BaseControl
 								label={__('More about date formats', 'eightshift-forms')}
 								controlContainerClassName='esf:min-h-28'
@@ -282,8 +261,8 @@ export const DateOptions = (attributes) => {
 									{__('Docs', 'eightshift-forms')}
 								</a>
 							</BaseControl>
-						</Container>
-					</ContainerGroup>
+						</ControlGroup.Item>
+					</ControlGroup.Section>
 
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
@@ -292,18 +271,16 @@ export const DateOptions = (attributes) => {
 						})}
 					/>
 
-					<ContainerGroup label={__('Tracking', 'eightshift-forms')}>
-						<Container>
-							<InputField
-								icon={googleTagManager}
-								label={__('GTM tracking code', 'eightshift-forms')}
-								value={dateTracking}
-								onChange={(value) => setAttributes({ [getAttrKey('dateTracking', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('dateTracking', attributes, manifest), dateDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+					<ControlGroup.Section label={__('Tracking', 'eightshift-forms')}>
+						<Input.Text
+							icon={googleTagManager}
+							label={__('GTM tracking code', 'eightshift-forms')}
+							value={dateTracking}
+							onChange={(value) => setAttributes({ [getAttrKey('dateTracking', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('dateTracking', attributes, manifest), dateDisabledOptions)}
+						/>
+					</ControlGroup.Section>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

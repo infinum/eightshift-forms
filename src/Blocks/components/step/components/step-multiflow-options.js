@@ -4,7 +4,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { arrowsRight, chevronRight, conditionH, infoCircle, lightBulb, none, plusCircle, plusCircleFill, route, rows, Spinner, trash, treeAlt } from '@eightshift/ui-components/icons';
 import { getAttrKey, checkAttr, props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { BaseControl, RichLabel, Button, InputField, Toggle, ContainerGroup, Modal, Container, OptionSelect, HStack, VStack, NumberPicker } from '@eightshift/ui-components';
+import { BaseControl, RichLabel, Button, Input, Toggle, ControlGroup, Modal, OptionPicker, HStack, VStack } from '@eightshift/ui-components';
 import { CONDITIONAL_TAGS_OPERATORS_LABELS } from './../../conditional-tags/components/conditional-tags-labels';
 import { getConstantsOptions } from '../../utils';
 import { getRestUrl } from '../../form/assets/state-init';
@@ -26,12 +26,12 @@ const ConditionalTagsItem = ({ topParent, parent, index, total, stepMultiflowRul
 
 	return (
 		<>
-			<Container
+			<ControlGroup.Item
 				lessSpaceStart
 				lessSpaceEnd
 			>
 				<HStack noWrap>
-					<OptionSelect
+					<OptionPicker.Menu
 						aria-label={__('Form field', 'eightshift-forms')}
 						value={fieldValue}
 						options={formFieldOptions}
@@ -40,17 +40,11 @@ const ConditionalTagsItem = ({ topParent, parent, index, total, stepMultiflowRul
 							stepMultiflowRules[topParent][2][parent][index][2] = '';
 							setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules] });
 						}}
-						itemProps={{
-							placeholder: __('Select field', 'eightshift-forms'),
-						}}
-						wrapperProps={{
-							placeholder: __('Select field', 'eightshift-forms'),
-						}}
-						type='menu'
+						wrapperProps={formFieldOptions.some(({ value }) => value === fieldValue) ? undefined : { triggerLabel: __('Select field', 'eightshift-forms') }}
 						inline
 					/>
 
-					<OptionSelect
+					<OptionPicker.Menu
 						aria-label={__('Operator', 'eightshift-forms')}
 						value={operatorValue}
 						options={getConstantsOptions(CONDITIONAL_TAGS_OPERATORS_LABELS)}
@@ -58,11 +52,10 @@ const ConditionalTagsItem = ({ topParent, parent, index, total, stepMultiflowRul
 							stepMultiflowRules[topParent][2][parent][index][1] = value;
 							setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules] });
 						}}
-						type='menu'
 						inline
 					/>
 
-					<InputField
+					<Input.Text
 						aria-label={__('Value', 'eightshift-forms')}
 						hidden={showRuleValuePicker}
 						value={inputCheck}
@@ -74,7 +67,7 @@ const ConditionalTagsItem = ({ topParent, parent, index, total, stepMultiflowRul
 						size='medium'
 					/>
 
-					<OptionSelect
+					<OptionPicker.Menu
 						aria-label={__('Value', 'eightshift-forms')}
 						hidden={!showRuleValuePicker}
 						value={stepMultiflowRules?.[topParent]?.[2]?.[parent]?.[index]?.[2]}
@@ -83,7 +76,6 @@ const ConditionalTagsItem = ({ topParent, parent, index, total, stepMultiflowRul
 							stepMultiflowRules[topParent][2][parent][index][2] = value;
 							setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules] });
 						}}
-						type='menu'
 						inline
 					/>
 
@@ -97,14 +89,14 @@ const ConditionalTagsItem = ({ topParent, parent, index, total, stepMultiflowRul
 							}
 							setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules] });
 						}}
-						label={__('Remove', 'eightshift-forms')}
-						type='dangerGhost'
-						className='esf:ml-auto'
+						aria-label={__('Remove', 'eightshift-forms')}
+						type='ghost'
+						className='esf:ml-auto es-uic-theme-red'
 					/>
 				</HStack>
-			</Container>
+			</ControlGroup.Item>
 
-			<Container hidden={total !== index + 1}>
+			<ControlGroup.Item hidden={total !== index + 1}>
 				<Button
 					icon={plusCircle}
 					onClick={() => {
@@ -115,7 +107,7 @@ const ConditionalTagsItem = ({ topParent, parent, index, total, stepMultiflowRul
 				>
 					{__('Condition', 'eightshift-forms')}
 				</Button>
-			</Container>
+			</ControlGroup.Item>
 		</>
 	);
 };
@@ -163,28 +155,26 @@ export const StepMultiflowOptions = (attributes) => {
 				})}
 				additionalControls={
 					<>
-						<Container>
-							<Toggle
-								icon={rows}
-								label={__('Stepped multi-flow', 'eightshift-forms')}
-								checked={stepMultiflowUse}
-								onChange={(value) => {
-									setAttributes({ [getAttrKey('stepMultiflowUse', attributes, manifest)]: value });
+						<Toggle
+							icon={rows}
+							label={__('Stepped multi-flow', 'eightshift-forms')}
+							checked={stepMultiflowUse}
+							onChange={(value) => {
+								setAttributes({ [getAttrKey('stepMultiflowUse', attributes, manifest)]: value });
 
-									if (!value) {
-										setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: undefined });
-									} else {
-										setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: [] });
-									}
-								}}
-							/>
-						</Container>
+								if (!value) {
+									setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: undefined });
+								} else {
+									setAttributes({ [getAttrKey('stepMultiflowRules', attributes, manifest)]: [] });
+								}
+							}}
+						/>
 					</>
 				}
 			/>
 
-			<ContainerGroup hidden={!stepMultiflowUse}>
-				<Container>
+			{stepMultiflowUse && (
+				<div className='esf:flex esf:flex-col esf:gap-4'>
 					<BaseControl
 						icon={conditionH}
 						label={__('Flows', 'eightshift-forms')}
@@ -202,192 +192,184 @@ export const StepMultiflowOptions = (attributes) => {
 							/>
 						</Modal>
 					</BaseControl>
-				</Container>
 
-				{stepMultiflowRules?.map((_, index) => {
-					const topParent = index;
+					{stepMultiflowRules?.map((_, index) => {
+						const topParent = index;
 
-					const hasRules = stepMultiflowRules?.[index]?.[2].length > 0;
+						const hasRules = stepMultiflowRules?.[index]?.[2].length > 0;
 
-					return (
-						<Container>
-							<BaseControl
-								label={
-									<HStack className='esf:[&_svg]:size-12'>
-										<OptionSelect
-											aria-label={__('Starting step', 'eightshift-forms')}
-											value={stepMultiflowRules?.[index]?.[1]}
-											options={formFields}
-											onChange={(value) => {
-												stepMultiflowRules[index][1] = value;
-												stepMultiflowRules[index][2] = [];
-												setAttributes({
-													[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
-												});
-											}}
-											itemProps={{ size: 'small' }}
-											type='menu'
-											inline
-										/>
-
-										{chevronRight}
-
-										<OptionSelect
-											aria-label={__('Target step', 'eightshift-forms')}
-											value={stepMultiflowRules?.[index]?.[0]}
-											options={formFieldsFull}
-											onChange={(value) => {
-												stepMultiflowRules[index][0] = value;
-												setAttributes({
-													[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
-												});
-											}}
-											itemProps={{ size: 'small' }}
-											type='menu'
-											inline
-										/>
-									</HStack>
-								}
-								inline
-							>
-								<Modal
-									title={__('Flow conditions', 'eightshift-forms')}
-									triggerLabel={__('Edit', 'eightshift-forms')}
-									triggerProps={{ disabled: stepMultiflowRules?.[index]?.[1] === stepMultiflowRules?.[index]?.[0] }}
-									actions={
-										<HStack noWrap>
-											<RichLabel
-												icon={lightBulb}
-												label={__("If you can't find a field, make sure the form is saved, and all fields have a name set.", 'eightshift-forms')}
-											/>
-
-											<HStack
-												className='esf:shrink-0'
-												noWrap
-											>
-												<Button
-													onClick={() => {
-														stepMultiflowRules.splice(index, 1);
-														setAttributes({
-															[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
-														});
-													}}
-													type='dangerGhost'
-													className='esf:ml-auto'
-													slot='close'
-												>
-													{__('Remove flow', 'eightshift-forms')}
-												</Button>
-
-												<Button
-													slot='close'
-													type='selected'
-												>
-													{__('Close', 'eightshift-forms')}
-												</Button>
-											</HStack>
-										</HStack>
-									}
-									noCloseButton
-								>
-									<Container
-										standalone
-										centered
-										elevated
-										accent
-									>
-										<RichLabel
-											icon={route}
-											label={sprintf(__('Go from "%s" to "%s" if following conditions match', 'eightshift-forms'), formFields.find((field) => field.value === stepMultiflowRules?.[index]?.[1])?.label ?? '', formFields.find((field) => field.value === stepMultiflowRules?.[index]?.[0])?.label ?? '')}
-										/>
-									</Container>
-
-									<VStack hidden={!formFields}>
-										{stepMultiflowRules?.[topParent]?.[2]?.map((_, index) => (
-											<ContainerGroup label={stepMultiflowRules?.[topParent]?.[2]?.length > 1 && index > 0 && __('or when', 'eightshift-forms')}>
-												{stepMultiflowRules?.[topParent]?.[2]?.[index]?.map((_, innerIndex) => (
-													<ConditionalTagsItem
-														topParent={topParent}
-														parent={index}
-														index={innerIndex}
-														total={stepMultiflowRules[topParent][2][index].length}
-														stepMultiflowRules={stepMultiflowRules}
-														formFields={formFields}
-														attributes={attributes}
-														setAttributes={setAttributes}
-													/>
-												))}
-											</ContainerGroup>
-										))}
-
-										<Button
-											icon={hasRules ? treeAlt : plusCircleFill}
-											onClick={() => {
-												stepMultiflowRules[topParent][2].push([[formFields?.[topParent]?.subItems?.[0]?.value ?? '', globalManifest.comparator.IS, '']]);
-												setAttributes({
-													[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
-												});
-											}}
-											size={hasRules ? 'default' : 'large'}
-											className='esf:mr-auto'
-										>
-											{hasRules ? __('Add alternate set of conditions', 'eightshift-forms') : __('Add set of conditions', 'eightshift-forms')}
-										</Button>
-									</VStack>
-
-									<ContainerGroup
-										hidden={!hasRules}
-										label={__('Options', 'eightshift-forms')}
-									>
-										<Container
-											hidden={!stepProgressBarUse}
-											centered
-										>
-											<HStack>
-												<RichLabel
-													icon={arrowsRight}
-													label={__('Advance', 'eightshift-forms')}
-												/>
-
-												<NumberPicker
-													aria-label={__('Number of steps to advance', 'eightshift-forms')}
-													value={stepMultiflowRules?.[index]?.[3]}
-													onChange={(value) => {
-														stepMultiflowRules[index][3] = value;
-														setAttributes({
-															[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
-														});
-													}}
-													min={1}
-													placeholder='1'
-													size='medium'
-												/>
-
-												<span>{_n('step', 'steps', stepMultiflowRules?.[index]?.[3], 'eightshift-forms')}</span>
-											</HStack>
-										</Container>
-
-										<Container>
-											<Toggle
-												icon={none}
-												label={__('Disable next button', 'eightshift-forms')}
-												checked={stepMultiflowRules[index][4]}
-												onChange={() => {
-													stepMultiflowRules[index][4] = !stepMultiflowRules[index][4];
+						return (
+							<ControlGroup.Item>
+								<BaseControl
+									label={
+										<HStack className='esf:[&_svg]:size-12'>
+											<OptionPicker.Menu
+												aria-label={__('Starting step', 'eightshift-forms')}
+												value={stepMultiflowRules?.[index]?.[1]}
+												options={formFields}
+												onChange={(value) => {
+													stepMultiflowRules[index][1] = value;
+													stepMultiflowRules[index][2] = [];
 													setAttributes({
 														[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
 													});
 												}}
+												inline
 											/>
-										</Container>
-									</ContainerGroup>
-								</Modal>
-							</BaseControl>
-						</Container>
-					);
-				})}
 
-				<Container>
+											{chevronRight}
+
+											<OptionPicker.Menu
+												aria-label={__('Target step', 'eightshift-forms')}
+												value={stepMultiflowRules?.[index]?.[0]}
+												options={formFieldsFull}
+												onChange={(value) => {
+													stepMultiflowRules[index][0] = value;
+													setAttributes({
+														[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
+													});
+												}}
+												inline
+											/>
+										</HStack>
+									}
+									inline
+								>
+									<Modal
+										title={__('Flow conditions', 'eightshift-forms')}
+										triggerLabel={__('Edit', 'eightshift-forms')}
+										triggerProps={{ disabled: stepMultiflowRules?.[index]?.[1] === stepMultiflowRules?.[index]?.[0] }}
+										actions={
+											<HStack noWrap>
+												<RichLabel
+													icon={lightBulb}
+													label={__("If you can't find a field, make sure the form is saved, and all fields have a name set.", 'eightshift-forms')}
+												/>
+
+												<HStack
+													className='esf:shrink-0'
+													noWrap
+												>
+													<Button
+														onClick={() => {
+															stepMultiflowRules.splice(index, 1);
+															setAttributes({
+																[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
+															});
+														}}
+														type='ghost'
+														className='esf:ml-auto es-uic-theme-red'
+														slot='close'
+													>
+														{__('Remove flow', 'eightshift-forms')}
+													</Button>
+
+													<Button
+														slot='close'
+														type='primary'
+													>
+														{__('Close', 'eightshift-forms')}
+													</Button>
+												</HStack>
+											</HStack>
+										}
+										noCloseButton
+									>
+										<ControlGroup.Item
+											standalone
+											centered
+											variant='primary'
+										>
+											<RichLabel
+												icon={route}
+												label={sprintf(__('Go from "%s" to "%s" if following conditions match', 'eightshift-forms'), formFields.find((field) => field.value === stepMultiflowRules?.[index]?.[1])?.label ?? '', formFields.find((field) => field.value === stepMultiflowRules?.[index]?.[0])?.label ?? '')}
+											/>
+										</ControlGroup.Item>
+
+										<VStack hidden={!formFields}>
+											{stepMultiflowRules?.[topParent]?.[2]?.map((_, index) => (
+												<ControlGroup.Section label={stepMultiflowRules?.[topParent]?.[2]?.length > 1 && index > 0 && __('or when', 'eightshift-forms')}>
+													{stepMultiflowRules?.[topParent]?.[2]?.[index]?.map((_, innerIndex) => (
+														<ConditionalTagsItem
+															topParent={topParent}
+															parent={index}
+															index={innerIndex}
+															total={stepMultiflowRules[topParent][2][index].length}
+															stepMultiflowRules={stepMultiflowRules}
+															formFields={formFields}
+															attributes={attributes}
+															setAttributes={setAttributes}
+														/>
+													))}
+												</ControlGroup.Section>
+											))}
+
+											<Button
+												icon={hasRules ? treeAlt : plusCircleFill}
+												onClick={() => {
+													stepMultiflowRules[topParent][2].push([[formFields?.[topParent]?.subItems?.[0]?.value ?? '', globalManifest.comparator.IS, '']]);
+													setAttributes({
+														[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
+													});
+												}}
+												size={hasRules ? 'default' : 'large'}
+												className='esf:mr-auto'
+											>
+												{hasRules ? __('Add alternate set of conditions', 'eightshift-forms') : __('Add set of conditions', 'eightshift-forms')}
+											</Button>
+										</VStack>
+
+										{hasRules && (
+										<ControlGroup.Section
+												label={__('Options', 'eightshift-forms')}
+											>
+												<ControlGroup.Item
+													hidden={!stepProgressBarUse}
+													centered
+												>
+													<HStack>
+														<RichLabel
+															icon={arrowsRight}
+															label={__('Advance', 'eightshift-forms')}
+														/>
+
+														<Input.Number
+															aria-label={__('Number of steps to advance', 'eightshift-forms')}
+															value={stepMultiflowRules?.[index]?.[3]}
+															onChange={(value) => {
+																stepMultiflowRules[index][3] = value;
+																setAttributes({
+																	[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
+																});
+															}}
+															min={1}
+															placeholder='1'
+															size='medium'
+														/>
+
+														<span>{_n('step', 'steps', stepMultiflowRules?.[index]?.[3], 'eightshift-forms')}</span>
+													</HStack>
+												</ControlGroup.Item>
+
+												<Toggle
+													icon={none}
+													label={__('Disable next button', 'eightshift-forms')}
+													checked={stepMultiflowRules[index][4]}
+													onChange={() => {
+														stepMultiflowRules[index][4] = !stepMultiflowRules[index][4];
+														setAttributes({
+															[getAttrKey('stepMultiflowRules', attributes, manifest)]: [...stepMultiflowRules],
+														});
+													}}
+												/>
+											</ControlGroup.Section>
+									)}
+									</Modal>
+								</BaseControl>
+							</ControlGroup.Item>
+						);
+					})}
+
 					<Button
 						icon={plusCircle}
 						onClick={() =>
@@ -399,8 +381,8 @@ export const StepMultiflowOptions = (attributes) => {
 					>
 						{__('Flow', 'eightshift-forms')}
 					</Button>
-				</Container>
-			</ContainerGroup>
+				</div>
+			)}
 		</>
 	);
 };

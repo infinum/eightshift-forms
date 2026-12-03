@@ -1,5 +1,5 @@
 import { useSelect, select } from '@wordpress/data';
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { FormSelectorEditor } from './components/form-selector-editor';
 import { FormSelectorOptions } from './components/form-selector-options';
 
@@ -17,14 +17,14 @@ export const FormSelector = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<FormSelectorOptions
 					{...props}
 					clientId={clientId}
 					postId={postId}
 					hasInnerBlocks={hasInnerBlocks}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<FormSelectorEditor
 				{...props}
 				clientId={clientId}

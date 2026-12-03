@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { checkAttr, getAttrKey } from '@eightshift/frontend-libs-tailwind/scripts';
 import { itemLimit, positionHStart, tag } from '@eightshift/ui-components/icons';
-import { Container, ContainerGroup, NumberPicker, Toggle } from '@eightshift/ui-components';
+import { Input, Toggle } from '@eightshift/ui-components';
 import manifest from '../manifest.json';
 
 export const ProgressBarOptions = (attributes) => {
@@ -14,19 +14,17 @@ export const ProgressBarOptions = (attributes) => {
 
 	return (
 		<>
-			<ContainerGroup>
-				<Container>
-					<Toggle
-						icon={positionHStart}
-						label={__('Progress indicator', 'eightshift-forms')}
-						checked={progressBarUse}
-						onChange={(value) => {
-							setAttributes({ [getAttrKey('progressBarUse', attributes, manifest)]: value });
-						}}
-					/>
-				</Container>
+			<div className='esf:flex esf:flex-col esf:gap-4'>
+				<Toggle
+					icon={positionHStart}
+					label={__('Progress indicator', 'eightshift-forms')}
+					checked={progressBarUse}
+					onChange={(value) => {
+						setAttributes({ [getAttrKey('progressBarUse', attributes, manifest)]: value });
+					}}
+				/>
 
-				<Container hidden={!progressBarUse}>
+				{progressBarUse && (
 					<Toggle
 						icon={tag}
 						label={__('Step labels', 'eightshift-forms')}
@@ -36,24 +34,24 @@ export const ProgressBarOptions = (attributes) => {
 							setAttributes({ [getAttrKey('progressBarHideLabels', attributes, manifest)]: !value });
 						}}
 					/>
-				</Container>
-			</ContainerGroup>
+				)}
+			</div>
 
-			<ContainerGroup>
+			<div className='esf:flex esf:flex-col esf:gap-4'>
 				{additionalControls}
 
-				<Container hidden={!progressBarMultiflowUse}>
-					<NumberPicker
+				{progressBarMultiflowUse && (
+					<Input.Number
 						icon={itemLimit}
 						label={__('Initial number of steps', 'eightshift-forms')}
 						value={progressBarMultiflowInitCount}
 						onChange={(value) => setAttributes({ [getAttrKey('progressBarMultiflowInitCount', attributes, manifest)]: value })}
 						inline
 					/>
-				</Container>
+				)}
 
 				{additionalControlsAfter}
-			</ContainerGroup>
+			</div>
 		</>
 	);
 };

@@ -64,10 +64,10 @@ class EnqueueBlocks extends AbstractEnqueueBlocks
 	public function register(): void
 	{
 		// Editor only script.
-		\add_action('enqueue_block_assets', $this->enqueueBlockEditorScript(...));
+		\add_action('enqueue_block_editor_assets', $this->enqueueBlockEditorScript(...));
 
 		// Editor only style.
-		\add_action('enqueue_block_assets', $this->enqueueBlockEditorStyle(...), 50);
+		\add_action('enqueue_block_assets', $this->enqueueBlockEditorStyle(...), 51);
 
 		// Frontend only style.
 		\add_action('wp_enqueue_scripts', $this->enqueueBlockFrontendStyleMandatory(...), 49);
@@ -116,12 +116,14 @@ class EnqueueBlocks extends AbstractEnqueueBlocks
 		\wp_register_style(
 			$handle,
 			$this->setAssetsItem(static::BLOCKS_EDITOR_STYLE_URI),
-			[],
+			[$this->getUiComponentsStyleHandle('editor')],
 			$this->getAssetsVersion(),
 			$this->getMedia()
 		);
 
+		$this->enqueueSharedFonts();
 		\wp_enqueue_style($handle);
+		$this->addUiFontPreferences($handle);
 	}
 
 	/**

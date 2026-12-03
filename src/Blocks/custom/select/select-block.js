@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { SelectEditor } from './components/select-editor';
 import { SelectOptions } from './components/select-options';
 
 export const Select = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<SelectOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<SelectEditor {...props} />
 		</>
 	);

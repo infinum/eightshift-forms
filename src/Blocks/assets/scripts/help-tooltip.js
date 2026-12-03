@@ -1,4 +1,5 @@
-import { TriggeredPopover } from '@eightshift/ui-components';
+import { __ } from '@wordpress/i18n';
+import { Popover } from '@eightshift/ui-components';
 import { help } from '@eightshift/ui-components/icons';
 import { clsx } from '@eightshift/ui-components/utilities';
 
@@ -8,16 +9,16 @@ export const HelpTooltip = ({ children, icon = help, hidden = false, className }
 	}
 
 	return (
-		<TriggeredPopover
+		<Popover.WithTrigger
 			triggerButtonIcon={icon}
 			triggerButtonProps={{
-				size: 'small',
 				type: 'ghost',
+				'aria-label': __('Help', 'eightshift-forms'),
 				className: 'esf:size-24!',
 			}}
 			className={clsx('esf:p-12! esf:max-w-240', className)}
 		>
 			{children}
-		</TriggeredPopover>
+		</Popover.WithTrigger>
 	);
 };

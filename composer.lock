@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d347cb1dd765a8172c502af729515d60",
+    "content-hash": "5564a3d740b0a9aff7c3058d311013a4",
     "packages": [
         {
             "name": "erusev/parsedown",
@@ -64,16 +64,16 @@
         },
         {
             "name": "infinum/eightshift-libs",
-            "version": "13.6.0",
+            "version": "14.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/infinum/eightshift-libs.git",
-                "reference": "44ea9129801b4d4d155fd6a19cc6db34255d75c0"
+                "reference": "1127ae8c012411fc1d4b6755caad03ce338b88b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/infinum/eightshift-libs/zipball/44ea9129801b4d4d155fd6a19cc6db34255d75c0",
-                "reference": "44ea9129801b4d4d155fd6a19cc6db34255d75c0",
+                "url": "https://api.github.com/repos/infinum/eightshift-libs/zipball/1127ae8c012411fc1d4b6755caad03ce338b88b6",
+                "reference": "1127ae8c012411fc1d4b6755caad03ce338b88b6",
                 "shasum": ""
             },
             "require": {
@@ -89,12 +89,12 @@
                 "dealerdirect/phpcodesniffer-composer-installer": "1.2.1",
                 "infinum/eightshift-coding-standards": "^4.0.2",
                 "mockery/mockery": "^1.6.12",
-                "php-stubs/wordpress-stubs": "6.9.4",
-                "phpstan/phpstan-deprecation-rules": "^2.0.4",
-                "phpunit/phpunit": "^12.5.28",
-                "rector/rector": "^2.4.5",
+                "php-stubs/wordpress-stubs": "7.1.2",
+                "phpstan/phpstan-deprecation-rules": "^2.0.5",
+                "phpunit/phpunit": "^13.4.4",
+                "rector/rector": "^2.8.3",
                 "roave/security-advisories": "dev-latest",
-                "szepeviktor/phpstan-wordpress": "2.0.3",
+                "szepeviktor/phpstan-wordpress": "2.0.4",
                 "wp-cli/wp-cli": "2.12.0"
             },
             "type": "library",
@@ -133,20 +133,21 @@
                 "issues": "https://github.com/infinum/eightshift-libs/issues",
                 "source": "https://github.com/infinum/eightshift-libs"
             },
-            "time": "2026-10-02T10:07:18+00:00"
+            "time": "2026-11-17T13:45:09+00:00",
+            "published-time": "2026-11-17T13:45:28+00:00"
         },
         {
             "name": "laravel/serializable-closure",
-            "version": "v2.1.0",
+            "version": "v2.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/serializable-closure.git",
-                "reference": "2d5869a838bbcf37e0d8b0568fc41914e81374b5"
+                "reference": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/serializable-closure/zipball/2d5869a838bbcf37e0d8b0568fc41914e81374b5",
-                "reference": "2d5869a838bbcf37e0d8b0568fc41914e81374b5",
+                "url": "https://api.github.com/repos/laravel/serializable-closure/zipball/2bfb44e8af009b553ed2c060c94b0bc3c67b4769",
+                "reference": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769",
                 "shasum": ""
             },
             "require": {
@@ -194,7 +195,8 @@
                 "issues": "https://github.com/laravel/serializable-closure/issues",
                 "source": "https://github.com/laravel/serializable-closure"
             },
-            "time": "2026-09-22T14:32:34+00:00"
+            "time": "2026-10-14T21:20:29+00:00",
+            "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
             "name": "php-di/invoker",
@@ -249,7 +251,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-08-30T10:22:22+00:00"
+            "time": "2025-08-30T10:22:22+00:00",
+            "published-time": "2025-08-30T10:22:43+00:00"
         },
         {
             "name": "php-di/php-di",
@@ -322,7 +325,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-08-16T11:10:48+00:00"
+            "time": "2025-08-16T11:10:48+00:00",
+            "published-time": "2025-08-16T11:11:08+00:00"
         },
         {
             "name": "psr/container",
@@ -375,7 +379,8 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00"
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
         }
     ],
     "packages-dev": [
@@ -2960,5 +2965,5 @@
         "php": ">=8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

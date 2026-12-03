@@ -5,7 +5,7 @@ import { useBlockProps } from '@wordpress/block-editor';
 
 export const ResultOutputEditor = () => {
 	const blockProps = useBlockProps({
-		className: 'esf:p-8 es:font-sans',
+		className: 'es:css-reset esf:p-8 esf:font-sans',
 	});
 
 	return (

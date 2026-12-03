@@ -2,7 +2,7 @@ import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
 import { FieldOptions, FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibility } from '../../field/components/field-options';
-import { ContainerPanel, InputField, Toggle, ContainerGroup, Tab, TabList, Tabs, TabPanel, Container } from '@eightshift/ui-components';
+import { Toggle, Tab, TabList, Tabs, TabPanel, Panel, ControlGroup, Input } from '@eightshift/ui-components';
 import { checkCircleFill, checks, design, googleTagManager, moreH, multiple, requiredAlt, sliders, tag } from '@eightshift/ui-components/icons';
 import { isOptionDisabled, NameField } from '../../utils';
 import { ConditionalTagsOptions } from '../../conditional-tags/components/conditional-tags-options';
@@ -23,11 +23,9 @@ export const DynamicOptions = (attributes) => {
 
 	return (
 		<>
-			<ContainerPanel>
-				<Container
+			<Panel>
+				<ControlGroup.Item variant='primary'
 					standalone
-					elevated
-					accent
 				>
 					<Toggle
 						icon={checkCircleFill}
@@ -37,10 +35,10 @@ export const DynamicOptions = (attributes) => {
 						onChange={(value) => setAttributes({ [getAttrKey('dynamicIsDeactivated', attributes, manifest)]: !value })}
 						disabled={isOptionDisabled(getAttrKey('dynamicIsDeactivated', attributes, manifest), dynamicDisabledOptions)}
 					/>
-				</Container>
-			</ContainerPanel>
+				</ControlGroup.Item>
+			</Panel>
 
-			<Tabs hidden={dynamicIsDeactivated}>
+			<Tabs align='center' hidden={dynamicIsDeactivated}>
 				<TabList>
 					<Tab
 						icon={sliders}
@@ -69,7 +67,7 @@ export const DynamicOptions = (attributes) => {
 				</TabList>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<NameField
 							value={dynamicName}
 							attribute={getAttrKey('dynamicName', attributes, manifest)}
@@ -80,10 +78,7 @@ export const DynamicOptions = (attributes) => {
 							setIsChanged={setIsNameChanged}
 						/>
 
-						<Container
-							hidden={dynamicType !== 'select'}
-							standalone
-						>
+						{dynamicType === 'select' && (
 							<Toggle
 								icon={multiple}
 								label={__('Select multiple items', 'eightshift-forms')}
@@ -93,20 +88,20 @@ export const DynamicOptions = (attributes) => {
 								}}
 								disabled={isOptionDisabled(getAttrKey('dynamicIsMultiple', attributes, manifest), dynamicDisabledOptions)}
 							/>
-						</Container>
+						)}
 
-						<ContainerGroup>
+						<div className='esf:flex esf:flex-col esf:gap-4'>
 							<FieldOptionsVisibility
 								{...props('field', attributes, {
 									fieldDisabledOptions: dynamicDisabledOptions,
 								})}
 							/>
-						</ContainerGroup>
-					</ContainerPanel>
+						</div>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<FieldOptions
 							{...props('field', attributes, {
 								fieldDisabledOptions: dynamicDisabledOptions,
@@ -118,35 +113,33 @@ export const DynamicOptions = (attributes) => {
 								fieldDisabledOptions: dynamicDisabledOptions,
 							})}
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<FieldOptionsLayout
 							{...props('field', attributes, {
 								fieldDisabledOptions: dynamicDisabledOptions,
 							})}
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
-						<Container standalone>
-							<Toggle
-								icon={requiredAlt}
-								label={__('Required', 'eightshift-forms')}
-								checked={dynamicIsRequired}
-								onChange={(value) => setAttributes({ [getAttrKey('dynamicIsRequired', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('dynamicIsRequired', attributes, manifest), dynamicDisabledOptions)}
-							/>
-						</Container>
-					</ContainerPanel>
+					<Panel>
+						<Toggle
+							icon={requiredAlt}
+							label={__('Required', 'eightshift-forms')}
+							checked={dynamicIsRequired}
+							onChange={(value) => setAttributes({ [getAttrKey('dynamicIsRequired', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('dynamicIsRequired', attributes, manifest), dynamicDisabledOptions)}
+						/>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<ConditionalTagsOptions
 							{...props('conditionalTags', attributes, {
 								conditionalTagsBlockName: dynamicName,
@@ -154,18 +147,16 @@ export const DynamicOptions = (attributes) => {
 							})}
 						/>
 
-						<ContainerGroup label={__('Tracking', 'eightshift-forms')}>
-							<Container>
-								<InputField
-									icon={googleTagManager}
-									label={__('GTM tracking code', 'eightshift-forms')}
-									value={dynamicTracking}
-									onChange={(value) => setAttributes({ [getAttrKey('dynamicTracking', attributes, manifest)]: value })}
-									disabled={isOptionDisabled(getAttrKey('dynamicTracking', attributes, manifest), dynamicDisabledOptions)}
-								/>
-							</Container>
-						</ContainerGroup>
-					</ContainerPanel>
+						<ControlGroup.Section label={__('Tracking', 'eightshift-forms')}>
+							<Input.Text
+								icon={googleTagManager}
+								label={__('GTM tracking code', 'eightshift-forms')}
+								value={dynamicTracking}
+								onChange={(value) => setAttributes({ [getAttrKey('dynamicTracking', attributes, manifest)]: value })}
+								disabled={isOptionDisabled(getAttrKey('dynamicTracking', attributes, manifest), dynamicDisabledOptions)}
+							/>
+						</ControlGroup.Section>
+					</Panel>
 				</TabPanel>
 			</Tabs>
 		</>

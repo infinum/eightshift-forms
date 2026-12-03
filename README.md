@@ -10,9 +10,10 @@ Eightshift forms plugins is a complete form builder tool that utilizes modern Bl
 ## ⚠️ Requirements
 To get started, you'll need:
 
-* [Node LTS](https://nodejs.org/)
+* WordPress 7.0 or newer
+* PHP 8.4 or newer
 * [Composer](https://getcomposer.org/)
-* [Bun](https://bun.sh/)
+* [Bun 1.4.4 or newer](https://bun.sh/)
 * [git](https://git-scm.com/)
 * [WP-CLI](https://wp-cli.org/)
 
@@ -24,6 +25,22 @@ Clone the project + build to get started:
 2. `composer install`
 3. `bun install`
 4. `bun start`
+
+Builds read WordPress core scripts to resolve dependency handles and exports. Run from a plugin checkout inside WordPress, or set `EIGHTSHIFT_WP_ROOT` to a WordPress 7.0+ core directory for a standalone checkout. Use `bun run build` for production assets or `bun run build:sourcemaps` to include source maps.
+
+### Forms UI fonts
+
+Forms uses the shared Eightshift font provider for Allo and DM Mono on its admin pages and in the block editor. Compatible themes and plugins reuse the same font URLs. The public Forms stylesheet does not load these fonts.
+
+To disable the Forms font provider and its font preferences, add this filter from a site plugin or theme:
+
+```php
+add_filter('es_forms_styles_load_ui_fonts', '__return_false');
+```
+
+This does not disable fonts enqueued independently by the theme. A theme that embeds font faces in its own CSS does not participate in URL sharing; migrate it to the shared provider to avoid serving the same font at two URLs.
+
+Themes that already enqueue a compatible UI Components v9 stylesheet can return its WordPress style handle from `es_forms_styles_editor_ui_components_handle` or `es_forms_styles_admin_ui_components_handle`. The handle must already be enqueued for the current document (including the Gutenberg canvas when applicable). Forms keeps its own layout styles and uses its bundled UI stylesheet when the supplied handle is unavailable.
 
 ## 📚 Documentation
 

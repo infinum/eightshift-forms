@@ -39,7 +39,8 @@ class EscapedView extends AbstractEscapedView implements ServiceInterface
 		$items = ['button', 'form', 'select', 'input', 'textarea', 'label', 'span', 'option'];
 		foreach ($items as $item) {
 			$output[$item]['data-*'] = true;
-			$output[$item]['aria-*'] = true;
+			$output[$item]['aria-invalid'] = true;
+			$output[$item]['aria-required'] = true;
 			$output[$item]['role'] = true;
 			$output[$item]['value'] = true;
 			$output[$item]['placeholder'] = true;

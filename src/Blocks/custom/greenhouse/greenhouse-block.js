@@ -1,4 +1,4 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { GreenhouseEditor } from './components/greenhouse-editor';
 import { GreenhouseOptions } from './components/greenhouse-options';
 
@@ -7,13 +7,13 @@ export const Greenhouse = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<GreenhouseOptions
 					{...props}
 					clientId={props.clientId}
 					itemIdKey={itemIdKey}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<GreenhouseEditor
 				{...props}
 				itemIdKey={itemIdKey}

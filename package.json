@@ -1,6 +1,6 @@
 {
 	"name": "@eightshift/eightshift-forms",
-	"version": "10.8.0",
+	"version": "11.0.0",
 	"description": "This repository contains all the tools you need to start building a modern WordPress project.",
 	"authors": [
 		{
@@ -19,13 +19,16 @@
 		"url": "https://github.com/infinum/eightshift-forms/issues"
 	},
 	"homepage": "https://github.com/infinum/eightshift-forms#readme",
+	"engines": {
+		"bun": ">=1.4.4"
+	},
 	"scripts": {
 		"lintStyle": "stylelint **/*.css",
 		"lintJs": "eslint src/",
 		"test": "bun run lintStyle && bun run lintJs",
-		"start": "webpack --watch --mode development --progress --color",
-		"build": "webpack --mode production",
-		"build:sourcemaps": "webpack --mode production --env sourcemaps",
+		"start": "eightshift-build watch",
+		"build": "eightshift-build build",
+		"build:sourcemaps": "eightshift-build build --sourcemaps",
 		"prepare": "husky",
 		"test:e2e:playground": "npx @wp-playground/cli@latest server --auto-mount --blueprint=./tests/e2e/playground/playground.json",
 		"test:e2e": "playwright test",
@@ -36,21 +39,17 @@
 	"devDependencies": {
 		"@playwright/test": "^1.64.1",
 		"husky": "^9.1.7",
-		"webpack": "^5.112.0",
-		"webpack-cli": "^7.2.3",
 		"lint-staged": "^17.6.0"
 	},
 	"dependencies": {
-		"@eightshift/frontend-libs-tailwind": "^3.5.0",
-		"@eightshift/ui-components": "^8.4.0",
-		"@tailwindcss/postcss": "^4.3.3",
+		"@eightshift/frontend-libs-tailwind": "^5.0.1",
+		"@eightshift/ui-components": "^9.0.1",
 		"@tailwindcss/typography": "^0.5.20",
 		"autosize": "^6.0.1",
-		"baseline-browser-mapping": "^2.11.30",
-		"caniuse-lite": "^1.0.30001817",
 		"choices.js": "^11.2.4",
 		"dropzone": "^6.3.5",
 		"flatpickr": "^4.6.13",
+		"postcss": "^8.5.34",
 		"reactflow": "^11.11.4",
 		"tailwindcss": "^4.3.3",
 		"tailwindcss-motion": "^1.1.1",

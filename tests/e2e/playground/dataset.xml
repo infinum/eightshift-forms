@@ -316,17 +316,13 @@ Commenter avatars come from <a href="https://gravatar.com/" rel="nofollow ugc">G
 
 <!-- wp:eightshift-forms/input {"inputInputFieldLabel":"","inputInputFieldHideLabel":true,"inputInputName":"input-placeholder-no-label","inputInputPlaceholder":"input-placeholder-no-label"} /-->
 
-<!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-grid","inputInputFieldWidthLarge":6,"inputInputName":"input-grid","inputInputPlaceholder":""} /-->
+<!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-grid","inputInputFieldWidthLarge":6,"inputInputFieldWidthDesktop":6,"inputInputName":"input-grid","inputInputPlaceholder":""} /-->
 
 <!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-value","inputInputName":"input-value","inputInputValue":"input-value","inputInputPlaceholder":""} /-->
 
 <!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-hidden","inputInputFieldHidden":true,"inputInputName":"input-hidden","inputInputValue":"","inputInputPlaceholder":""} /-->
 
 <!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-hidden-value","inputInputFieldHidden":true,"inputInputName":"input-hidden-value","inputInputValue":"input-hidden-value","inputInputPlaceholder":""} /-->
-
-<!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-readonly","inputInputName":"input-readonly","inputInputValue":"","inputInputPlaceholder":"","inputInputIsReadOnly":true} /-->
-
-<!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-readonly-value","inputInputName":"input-readonly-value","inputInputValue":"input-readonly-value","inputInputPlaceholder":"","inputInputIsReadOnly":true} /-->
 
 <!-- wp:eightshift-forms/input {"inputInputFieldLabel":"input-disabled","inputInputName":"input-disabled","inputInputValue":"","inputInputPlaceholder":"","inputInputIsDisabled":true} /-->
 

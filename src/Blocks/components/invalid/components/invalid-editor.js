@@ -1,14 +1,14 @@
 import { warningFill } from '@eightshift/ui-components/icons';
 import { getUtilsIcons } from '../../form/assets/state-init';
-import { Container, RichLabel } from '@eightshift/ui-components';
+import { ControlGroup, RichLabel } from '@eightshift/ui-components';
 import { JsxSvg } from '@eightshift/ui-components/icons';
 
 export const InvalidEditor = ({ icon, heading, text }) => {
 	const utilsIcon = getUtilsIcons(icon);
 
 	return (
-		<div className='esf:p-8 es:font-sans'>
-			<Container
+		<div className='es:css-reset esf:p-8 esf:font-sans'>
+			<ControlGroup.Item
 				standalone
 				centered
 			>
@@ -17,7 +17,7 @@ export const InvalidEditor = ({ icon, heading, text }) => {
 					label={heading}
 					subtitle={text}
 				/>
-			</Container>
+			</ControlGroup.Item>
 		</div>
 	);
 };

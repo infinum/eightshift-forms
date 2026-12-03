@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { a11yWarning, checkSquare, hide, none, sliders, tag, moreH } from '@eightshift/ui-components/icons';
 import { checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
 import { isOptionDisabled, NameField } from './../../utils';
-import { ContainerPanel, InputField, Toggle, Tab, TabList, Tabs, TabPanel, Container, ContainerGroup, RichLabel } from '@eightshift/ui-components';
+import { Panel, Input, Toggle, Tab, TabList, Tabs, TabPanel, ControlGroup, RichLabel } from '@eightshift/ui-components';
 import { ConditionalTagsOptions } from '../../conditional-tags/components/conditional-tags-options';
 import manifest from '../manifest.json';
 
@@ -20,7 +20,7 @@ export const SelectOptionOptions = (attributes) => {
 	const selectOptionDisabledOptions = checkAttr('selectOptionDisabledOptions', attributes, manifest);
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -39,7 +39,7 @@ export const SelectOptionOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={selectOptionValue}
 						attribute={getAttrKey('selectOptionValue', attributes, manifest)}
@@ -51,73 +51,63 @@ export const SelectOptionOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<Container standalone>
+					<Toggle
+						icon={checkSquare}
+						label={__('Selected', 'eightshift-forms')}
+						checked={selectOptionIsSelected}
+						onChange={(value) => setAttributes({ [getAttrKey('selectOptionIsSelected', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('selectOptionIsSelected', attributes, manifest), selectOptionDisabledOptions)}
+					/>
+
+					<div className='esf:flex esf:flex-col esf:gap-4'>
 						<Toggle
-							icon={checkSquare}
-							label={__('Selected', 'eightshift-forms')}
-							checked={selectOptionIsSelected}
-							onChange={(value) => setAttributes({ [getAttrKey('selectOptionIsSelected', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('selectOptionIsSelected', attributes, manifest), selectOptionDisabledOptions)}
+							icon={hide}
+							label={__('Hidden', 'eightshift-forms')}
+							checked={selectOptionIsHidden}
+							onChange={(value) => setAttributes({ [getAttrKey('selectOptionIsHidden', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('selectOptionIsHidden', attributes, manifest), selectOptionDisabledOptions)}
 						/>
-					</Container>
 
-					<ContainerGroup>
-						<Container>
-							<Toggle
-								icon={hide}
-								label={__('Hidden', 'eightshift-forms')}
-								checked={selectOptionIsHidden}
-								onChange={(value) => setAttributes({ [getAttrKey('selectOptionIsHidden', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('selectOptionIsHidden', attributes, manifest), selectOptionDisabledOptions)}
-							/>
-						</Container>
-
-						<Container>
-							<Toggle
-								icon={none}
-								label={__('Disabled', 'eightshift-forms')}
-								checked={selectOptionIsDisabled}
-								onChange={(value) => setAttributes({ [getAttrKey('selectOptionIsDisabled', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('selectOptionIsDisabled', attributes, manifest), selectOptionDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						<Toggle
+							icon={none}
+							label={__('Disabled', 'eightshift-forms')}
+							checked={selectOptionIsDisabled}
+							onChange={(value) => setAttributes({ [getAttrKey('selectOptionIsDisabled', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('selectOptionIsDisabled', attributes, manifest), selectOptionDisabledOptions)}
+						/>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<ContainerGroup>
-						<Container>
-							<InputField
-								icon={tag}
-								label={__('Option label', 'eightshift-forms')}
-								type='multiline'
-								value={selectOptionLabel}
-								onChange={(value) => setAttributes({ [getAttrKey('selectOptionLabel', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('selectOptionLabel', attributes, manifest), selectOptionDisabledOptions)}
-								rows={1}
-							/>
-						</Container>
+				<Panel>
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<Input.TextArea
+							icon={tag}
+							label={__('Option label', 'eightshift-forms')}
+						value={selectOptionLabel}
+							onChange={(value) => setAttributes({ [getAttrKey('selectOptionLabel', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('selectOptionLabel', attributes, manifest), selectOptionDisabledOptions)}
+							rows={1}
+						/>
 
-						<Container
+						<ControlGroup.Item
 							hidden={selectOptionLabel?.length > 0}
 							className='es-uic-theme-orange'
-							elevated
 							centered
-							accent
+							variant='primary'
 						>
 							<RichLabel
 								label={__('Label should not be empty', 'eightshift-forms')}
 								icon={a11yWarning}
 							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						</ControlGroup.Item>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					{' '}
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
@@ -125,7 +115,7 @@ export const SelectOptionOptions = (attributes) => {
 							conditionalTagsIsHidden: selectOptionIsHidden,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);
