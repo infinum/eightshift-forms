@@ -112,7 +112,7 @@ class Talentlyft extends AbstractFormBuilder implements MapperInterface, Service
 			$internalType = $type;
 			$required = isset($item['Required']) && (bool) $item['Required'];
 
-			if ($name === '' || $name === '0') {
+			if ($name === '') {
 				$name = isset($item['Id']) ? "q_{$item['Id']}" : '';
 			}
 
@@ -120,9 +120,6 @@ class Talentlyft extends AbstractFormBuilder implements MapperInterface, Service
 				$internalType = 'customField';
 			}
 			if ($name === '') {
-				continue;
-			}
-			if ($name === '0') {
 				continue;
 			}
 

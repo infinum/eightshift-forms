@@ -293,7 +293,7 @@ class Recaptcha implements CaptchaInterface
 	/**
 	 * Validate and return if issue.
 	 *
-	 * @param mixed $responseBody Response body from API.
+	 * @param array<mixed> $responseBody Response body from API.
 	 * @param string $action Action name.
 	 * @param string $actionResponse Action response from API.
 	 * @param float $score Score value Score value from API.
@@ -303,7 +303,7 @@ class Recaptcha implements CaptchaInterface
 	 * @return array<string, mixed>
 	 */
 	private function validate(
-		$responseBody,
+		array $responseBody,
 		string $action,
 		string $actionResponse,
 		float $score,

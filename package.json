@@ -37,13 +37,13 @@
 		"test:e2e:report:pdf": "node tests/e2e/helpers/generate-pdf-report.js"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.64.1",
+		"@playwright/test": "^1.66.0",
 		"husky": "^9.1.7",
-		"lint-staged": "^17.6.0"
+		"lint-staged": "^17.7.0"
 	},
 	"dependencies": {
-		"@eightshift/frontend-libs-tailwind": "^5.0.1",
-		"@eightshift/ui-components": "^9.0.1",
+		"@eightshift/frontend-libs-tailwind": "^5.0.2",
+		"@eightshift/ui-components": "^9.0.3",
 		"@tailwindcss/typography": "^0.5.20",
 		"autosize": "^6.0.1",
 		"choices.js": "^11.2.4",
@@ -51,7 +51,7 @@
 		"flatpickr": "^4.6.13",
 		"postcss": "^8.5.34",
 		"reactflow": "^11.11.4",
-		"tailwindcss": "^4.3.3",
+		"tailwindcss": "^4.3.5",
 		"tailwindcss-motion": "^1.1.1",
 		"tailwindcss-react-aria-components": "^2.2.0"
 	},
