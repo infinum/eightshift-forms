@@ -5,6 +5,11 @@
 @source './src/**/*.{html,js,php,json,css}';
 @source inline('esf:col-end-span-{1..20}');
 
+@theme inline {
+	--font-sans: var(--es-font-sans, system-ui, sans-serif);
+	--font-mono: var(--es-font-mono, ui-monospace, monospace);
+}
+
 @theme {
 	--spacing: 0.0625rem; /* 1px */
 	--default-font-family: var(--es-font-sans, system-ui, sans-serif);
