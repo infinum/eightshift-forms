@@ -9,6 +9,11 @@ body :is(#wpwrap) {
 	@import 'tailwindcss/utilities.css' prefix(esf);
 }
 
+body.toplevel_page_es-forms,
+.toplevel_page_es-forms #wpwrap {
+	@apply esf:bg-white;
+}
+
 /* Admin settings page layout fixes */
 .eightshift-forms_page_es-settings-global,
 .toplevel_page_es-forms,
