@@ -11,7 +11,7 @@ export const FormsEditor = ({ attributes, preview }) => {
 	const { isGeoPreview } = preview;
 
 	const blockProps = useBlockProps({
-		className: 'es:css-reset esf:p-8 esf:font-sans',
+		className: 'esf-ui-scope es:css-reset esf:p-8 esf:font-sans',
 	});
 
 	const formsFormGeolocationAlternatives = checkAttr('formsFormGeolocationAlternatives', attributes, manifest);

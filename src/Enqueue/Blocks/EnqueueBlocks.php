@@ -123,7 +123,7 @@ class EnqueueBlocks extends AbstractEnqueueBlocks
 
 		$this->enqueueSharedFonts();
 		\wp_enqueue_style($handle);
-		$this->addUiFontPreferences($handle);
+		$this->addUiFontPreferences($handle, true);
 	}
 
 	/**

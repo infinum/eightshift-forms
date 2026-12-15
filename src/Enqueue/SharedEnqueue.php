@@ -53,14 +53,15 @@ trait SharedEnqueue
 	 * Set the preferred families without bundling or downloading another stylesheet.
 	 *
 	 * @param string $handle Forms stylesheet handle for this surface.
+	 * @param bool $scoped Limit preferences to Forms controls.
 	 */
-	protected function addUiFontPreferences(string $handle): void
+	protected function addUiFontPreferences(string $handle, bool $scoped = false): void
 	{
 		if (!\apply_filters('es_forms_styles_load_ui_fonts', true) || !\wp_style_is($handle, 'enqueued')) {
 			return;
 		}
 
-		$preferences = ':root{--es-uic-sans-family:"Allo";--es-uic-mono-family:"DM Mono"}';
+		$preferences = ($scoped ? '.esf-ui-scope,[data-type^="eightshift-forms/"]' : ':root') . '{--es-uic-sans-family:"Allo";--es-uic-mono-family:"DM Mono"}';
 		if (!\in_array($preferences, \wp_styles()->get_data($handle, 'after') ?: [], true)) {
 			\wp_add_inline_style($handle, $preferences);
 		}

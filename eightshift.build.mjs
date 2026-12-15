@@ -103,6 +103,12 @@ export default defineThemeBuild({
 			fonts.extraFiles.push({ source: font, destination: file });
 		}
 
+		// Rebase UIC's document tokens on each Forms canvas, inspector and portal root.
+		const editor = postcss.parse(await readFile(join(publicationRoot, 'css/ui-components-editor.css'), 'utf8'));
+		editor.walkRules((rule) => {
+			rule.selector = rule.selector.replace(/:root\b/g, ':scope');
+		});
+		await writeFile(join(publicationRoot, 'css/ui-components-editor.css'), `@scope (.esf-ui-scope, [data-type^="eightshift-forms/"]){${editor}}`);
 		const uiAliases = Object.fromEntries(await Promise.all(uiStyles.map(async (name) => {
 			const path = join(publicationRoot, 'css', `${name}.css`);
 			const hashed = `css/${name}-${hash(await readFile(path))}.css`;

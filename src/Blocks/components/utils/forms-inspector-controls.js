@@ -10,7 +10,7 @@ const FormsInspectorScope = ({ children }) => {
 		// Use the slot's document rather than assuming it shares the editor canvas document.
 		const ownerDocument = scopeRef.current.ownerDocument;
 		const container = ownerDocument.createElement('div');
-		container.className = 'es:css-reset';
+		container.className = 'esf-ui-scope es:css-reset';
 		ownerDocument.body.appendChild(container);
 		setPortalElement(container);
 
@@ -18,7 +18,7 @@ const FormsInspectorScope = ({ children }) => {
 	}, []);
 
 	return (
-		<div className='es:css-reset' ref={scopeRef}>
+		<div className='esf-ui-scope es:css-reset' ref={scopeRef}>
 			<PortalProvider portalElement={portalElement}>{children}</PortalProvider>
 		</div>
 	);
