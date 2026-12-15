@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
-import { useInnerBlocksProps } from '@wordpress/block-editor';
+import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 import { checkAttr } from '@eightshift/frontend-libs-tailwind/scripts';
 import manifest from '../manifest.json';
 import { CONDITIONAL_TAGS_OPERATORS_EXTENDED_LABELS, CONDITIONAL_TAGS_OPERATORS_LABELS } from '../../../components/conditional-tags/components/conditional-tags-labels';
@@ -12,7 +12,6 @@ import { clsx } from '@eightshift/ui-components/utilities';
 export const ResultOutputItemEditor = ({ attributes }) => {
 	const { blockClass } = attributes;
 
-	const innerBlocksProps = useInnerBlocksProps({ className: 'esf:mt-16' });
 
 	const resultOutputItemName = checkAttr('resultOutputItemName', attributes, manifest);
 	const resultOutputItemValueStart = checkAttr('resultOutputItemValue', attributes, manifest);
@@ -43,9 +42,19 @@ export const ResultOutputItemEditor = ({ attributes }) => {
 		outputName = `${operatorLabel} ${resultOutputItemValueStart}`;
 	}
 
+	const blockProps = useBlockProps({
+		className: clsx(
+			blockClass,
+			'esf:p-8',
+			!isValidConfiguration && 'esf-ui-scope es:css-reset esf:font-sans esf:text-sm',
+			isValidConfiguration && 'esf:border esf:border-current/10 esf:border-dashed esf:rounded-md',
+		),
+	});
+	const innerBlocksProps = useInnerBlocksProps({ className: 'esf:mt-16' });
+
 	if (!isValidConfiguration) {
 		return (
-			<div className={clsx(blockClass, 'esf-ui-scope es:css-reset esf:p-8 esf:font-sans esf:text-sm')}>
+			<div {...blockProps}>
 				<div className='esf:flex esf:flex-col esf:gap-4'>
 					<ControlGroup.Item
 						className='es-uic-theme-orange esf:min-h-36 esf:py-4!'
@@ -67,7 +76,7 @@ export const ResultOutputItemEditor = ({ attributes }) => {
 	}
 
 	return (
-		<div className={clsx(blockClass, 'esf:p-8 esf:border esf:border-current/10 esf:border-dashed esf:rounded-md')}>
+		<div {...blockProps}>
 			<div className='esf-ui-scope es:css-reset esf:font-sans esf:text-sm'>
 				<div className='esf:flex esf:flex-col esf:gap-4'>
 					<ControlGroup.Item

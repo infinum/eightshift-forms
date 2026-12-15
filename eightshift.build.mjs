@@ -118,7 +118,17 @@ export default defineThemeBuild({
 		// Rebase UIC's document tokens on each Forms canvas, inspector and portal root.
 		const editor = postcss.parse(await readFile(join(publicationRoot, 'css/ui-components-editor.css'), 'utf8'));
 		editor.walkRules((rule) => {
-			rule.selector = rule.selector.replace(/:root\b/g, ':scope');
+			// Document ancestors cannot match inside @scope. Keep UIC's specificity against WordPress styles.
+			rule.selector = rule.selector
+				.replace(/:root\b/g, ':scope')
+				.replace(/:is\(body,\s*#wpwrap\s+#editor\)/g, ':is(:scope,#wpwrap #editor)');
+			// The v8 theme does not provide v9's light/dark field and shadow tokens.
+			if (rule.selector === '.es-uic-light') {
+				rule.selector = ':where(:scope:not(.es-uic-dark)), .es-uic-light';
+			}
+			if (rule.selector === ':where(.es\\:css-reset)') {
+				rule.selector = ':scope.es\\:css-reset, :scope .es\\:css-reset';
+			}
 		});
 		await writeFile(join(publicationRoot, 'css/ui-components-editor.css'), `@scope (.esf-ui-scope, [data-type^="eightshift-forms/"]){${editor}}`);
 		const uiAliases = Object.fromEntries(await Promise.all(uiStyles.map(async (name) => {
