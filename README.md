@@ -19,6 +19,8 @@ To get started, you'll need:
 
 ## 🏁 Quick start
 
+Upgrading from v10? See the [v11 migration guide and copyable prompt](docs/migrations/v10-to-v11.md).
+
 Clone the project + build to get started:
 
 1. `git clone git@github.com:infinum/eightshift-forms.git`
