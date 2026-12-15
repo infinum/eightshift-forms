@@ -47,6 +47,10 @@ export default defineThemeBuild({
 	createPlugins: () => [{
 		name: 'forms-browser-discovery',
 		setup(builder) {
+			// Nested imports must resolve beside their module, not at a fixed WP path.
+			if (builder.config.publicPath?.match(/\/(frontend|admin)\/$/)) {
+				builder.config.publicPath = '';
+			}
 			builder.onResolve({ filter: /^eightshift:forms-browser-discovery$/ }, () => ({ path: browserDiscovery }));
 		},
 	}],
@@ -74,7 +78,15 @@ export default defineThemeBuild({
 		]);
 	},
 	removeUnreferencedStyles: true,
-	async publication({ outdir, publicationRoot }) {
+	async publication({ outdir, publicationRoot, result }) {
+		// Optimizers may inline or combine the entry, so resolve chunks from WordPress.
+		const loaders = {};
+		for (const [surface, name] of Object.entries({ frontend: 'applicationBlocksFrontend', admin: 'applicationAdmin' })) {
+			const script = `import(new URL(${JSON.stringify(result.entries[surface].entry)}, esFormsLocalization.assetsBaseUrl).href).catch(console.error);\n`;
+			const filename = `${name}-loader-${hash(script)}.js`;
+			await writeFile(join(publicationRoot, filename), script);
+			loaders[`${name}.loader.js`] = filename;
+		}
 		// Use the upstream extractor, but compile font CSS outside the release: PHP owns the declarations.
 		const fontStage = join(outdir, 'forms-fonts');
 		await processCss({ projectDir: root, files: [`${assets}/styles/ui-fonts.css`], outputFile: join(fontStage, 'ui-fonts.css'), production: true });
@@ -130,6 +142,7 @@ export default defineThemeBuild({
 			aliases: {
 				...fonts.aliases,
 				...uiAliases,
+				...loaders,
 				[`${mandatory}.css`]: `css/${mandatory}-${version}.css`,
 				[`${mandatory}.js`]: scriptName,
 				[`${mandatory}.json`]: metadataName,

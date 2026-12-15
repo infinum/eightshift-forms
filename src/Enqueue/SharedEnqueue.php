@@ -29,6 +29,7 @@ use EightshiftForms\Rest\Routes\General\FilesUploadRoute;
 use EightshiftForms\Rest\Routes\General\GeolocationDetectionRoute;
 use EightshiftForms\Rest\Routes\General\ValidateStepRoute;
 use EightshiftForms\Rest\Routes\Settings\CronRunRoute;
+use EightshiftFormsVendor\EightshiftLibs\Helpers\Helpers;
 use Override;
 
 /**
@@ -36,6 +37,28 @@ use Override;
  */
 trait SharedEnqueue
 {
+	/**
+	 * Resolve manifest entries against the same plugin URL Libs uses for metadata.
+	 *
+	 * @param string $key Asset manifest key.
+	 */
+	#[Override]
+	public function setAssetsItem(string $key): string
+	{
+		$key = match ($key) {
+			'applicationBlocksFrontend.js' => 'applicationBlocksFrontend.loader.js',
+			'applicationAdmin.js' => 'applicationAdmin.loader.js',
+			default => $key,
+		};
+		$url = parent::setAssetsItem($key);
+		$prefix = '/wp-content/plugins/eightshift-forms/public/';
+		if (!\str_starts_with($url, $prefix)) {
+			return $url;
+		}
+
+		return \plugins_url('public/' . \substr($url, \strlen($prefix)), Helpers::getProjectPaths() . '/index.php');
+	}
+
 	/**
 	 * Load optional UI fonts on Forms admin and editor surfaces only.
 	 */
@@ -153,6 +176,7 @@ trait SharedEnqueue
 		}
 
 		return [
+			'assetsBaseUrl' => \trailingslashit(\plugins_url('public', Helpers::getProjectPaths() . '/index.php')),
 			'restRoutes' => \array_merge(
 				$outputPublic,
 				$outputPrivate,

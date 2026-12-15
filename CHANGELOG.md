@@ -11,6 +11,8 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 - Eightshift Forms now requires WordPress 7.0 or newer and declares its existing PHP 8.4 minimum in the plugin header.
 - Migrated the asset build from Webpack to Bun and upgraded Eightshift PHP Libs to 14, Frontend Libs Tailwind to 5, and UI Components to 9.
 - Simplified Gutenberg inspector controls and moved the form reset confirmation to the UI Components prompt.
+- Frontend and admin scripts initialize asynchronously. See the [v11 migration guide](docs/migrations/v10-to-v11.md) for readiness events and CSS changes.
+- The mandatory stylesheet keeps visibility and screen-reader utilities when default styles are disabled. Themes must supply other presentation utilities.
 - Forms uses a shared font provider for Allo and DM Mono and can reuse a compatible theme’s UI Components styles. The `es_forms_styles_load_ui_fonts` filter disables the Forms font provider.
 
 ### Fixed

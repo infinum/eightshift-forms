@@ -67,8 +67,8 @@ export const ResultOutputItemEditor = ({ attributes }) => {
 	}
 
 	return (
-		<div className={clsx(blockClass, 'esf-ui-scope es:css-reset esf:p-8 esf:border esf:border-current/10 esf:border-dashed esf:rounded-md')}>
-			<div className='esf:font-sans esf:text-sm'>
+		<div className={clsx(blockClass, 'esf:p-8 esf:border esf:border-current/10 esf:border-dashed esf:rounded-md')}>
+			<div className='esf-ui-scope es:css-reset esf:font-sans esf:text-sm'>
 				<div className='esf:flex esf:flex-col esf:gap-4'>
 					<ControlGroup.Item
 						centered
