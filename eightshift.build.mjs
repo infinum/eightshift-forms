@@ -15,7 +15,8 @@ const mandatory = 'applicationBlocksFrontendMandatory';
 const groups = ['components', 'custom'];
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const hash = (bytes) => sha256(bytes).slice(0, 20);
-let browserDiscovery;
+let frontendDiscovery;
+let adminDiscovery;
 
 async function compileStyles(stage, surface, name, entry, responsive) {
 	const scanFiles = responsive ? [responsive] : [];
@@ -50,12 +51,21 @@ export default defineThemeBuild({
 			// Nested imports must resolve beside their module, not at a fixed WP path.
 			if (builder.config.publicPath?.match(/\/(frontend|admin)\/$/)) {
 				builder.config.publicPath = '';
+
+				// Only Gutenberg needs the icon library and block registration metadata.
+				builder.onLoad({ filter: /\/src\/Blocks\/manifest\.json$/ }, async ({ path }) => {
+					const { enums, comparator, comparatorActions, comparatorExtended, comparatorLogic } = JSON.parse(await readFile(path, 'utf8'));
+					return { loader: 'json', contents: JSON.stringify({ enums, comparator, comparatorActions, comparatorExtended, comparatorLogic }) };
+				});
 			}
-			builder.onResolve({ filter: /^eightshift:forms-browser-discovery$/ }, () => ({ path: browserDiscovery }));
+			builder.onResolve({ filter: /^eightshift:forms-frontend-discovery$/ }, () => ({ path: frontendDiscovery }));
+			builder.onResolve({ filter: /^eightshift:forms-admin-discovery$/ }, () => ({ path: adminDiscovery }));
 		},
 	}],
 	async css({ stage, responsive }) {
-		browserDiscovery = join(stage, 'discovery/forms-browser.mjs');
+		// Discovery imports register DOM-ready handlers, so each surface needs its own module.
+		frontendDiscovery = join(stage, 'discovery/forms-frontend.mjs');
+		adminDiscovery = join(stage, 'discovery/forms-admin.mjs');
 		await Promise.all([
 			...uiStyles.map((name) => processCss({
 				projectDir: root,
@@ -69,11 +79,13 @@ export default defineThemeBuild({
 			compileStyles(stage, 'frontend-mandatory', mandatory, 'blocks-frontend-mandatory'),
 			generateDiscovery({
 				root,
-				output: browserDiscovery,
-				definitions: groups.flatMap((group) => [
-					{ name: `${group}Frontend`, directory: `${blocks}/${group}`, pattern: /assets\/index\.js$/ },
-					{ name: `${group}Admin`, directory: `${blocks}/${group}`, pattern: /assets-admin\/index\.js$/ },
-				]),
+				output: frontendDiscovery,
+				definitions: groups.map((group) => ({ name: `${group}Frontend`, directory: `${blocks}/${group}`, pattern: /assets\/index\.js$/ })),
+			}),
+			generateDiscovery({
+				root,
+				output: adminDiscovery,
+				definitions: groups.map((group) => ({ name: `${group}Admin`, directory: `${blocks}/${group}`, pattern: /assets-admin\/index\.js$/ })),
 			}),
 		]);
 	},
@@ -82,7 +94,7 @@ export default defineThemeBuild({
 		// Optimizers may inline or combine the entry, so resolve chunks from WordPress.
 		const loaders = {};
 		for (const [surface, name] of Object.entries({ frontend: 'applicationBlocksFrontend', admin: 'applicationAdmin' })) {
-			const script = `import(new URL(${JSON.stringify(result.entries[surface].entry)}, esFormsLocalization.assetsBaseUrl).href).catch(console.error);\n`;
+			const script = `import(new URL(${JSON.stringify(result.entries[surface].entry)}, new URL(esFormsLocalization.assetsBaseUrl, document.baseURI)).href).catch(console.error);\n`;
 			const filename = `${name}-loader-${hash(script)}.js`;
 			await writeFile(join(publicationRoot, filename), script);
 			loaders[`${name}.loader.js`] = filename;
