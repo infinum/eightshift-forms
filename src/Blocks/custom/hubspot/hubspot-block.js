@@ -1,4 +1,4 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { HubspotEditor } from './components/hubspot-editor';
 import { HubspotOptions } from './components/hubspot-options';
 
@@ -7,13 +7,13 @@ export const Hubspot = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<HubspotOptions
 					{...props}
 					clientId={props.clientId}
 					itemIdKey={itemIdKey}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<HubspotEditor
 				{...props}
 				itemIdKey={itemIdKey}

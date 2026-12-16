@@ -4,7 +4,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { isObject, upperFirst } from '@eightshift/ui-components/utilities';
 import { checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { InputField, Toggle, Container, ContainerGroup, RichLabel, OptionSelect, Switch, Checkbox } from '@eightshift/ui-components';
+import { Toggle, RichLabel, Switch, Checkbox, ControlGroup, Input, OptionPicker } from '@eightshift/ui-components';
 import { a11yWarning, fieldAfterText, fieldLabel, fieldWidth, fieldHelp as fieldHelpIcon, hide, Icon, tag, arrowsDown, help } from '@eightshift/ui-components/icons';
 import { isOptionDisabled, NameField } from '../../utils';
 import { ConditionalTagsOptions } from '../../../components/conditional-tags/components/conditional-tags-options';
@@ -55,9 +55,9 @@ export const FieldOptions = (attributes) => {
 
 	return (
 		<>
-			<ContainerGroup hidden={!showFieldLabel}>
-				<Container>
-					<InputField
+			{showFieldLabel && (
+				<div className='esf:flex esf:flex-col esf:gap-4'>
+					<Input.TextArea
 						icon={tag}
 						label={__('Field label', 'eightshift-forms')}
 						actions={
@@ -69,31 +69,30 @@ export const FieldOptions = (attributes) => {
 								size='medium'
 							/>
 						}
-						type='multiline'
 						value={fieldHideLabel ? null : fieldLabel}
 						onChange={(value) => setAttributes({ [getAttrKey('fieldLabel', attributes, manifest)]: value })}
 						disabled={fieldHideLabel}
 						rows={1}
 					/>
-				</Container>
 
-				<Container
-					hidden={!fieldHideLabel && fieldLabel?.length > 0}
-					className='es-uic-theme-orange'
-					elevated
-					centered
-					accent
-				>
-					<RichLabel
-						label={fieldLabel === '' ? __('Label should not be empty', 'eightshift-forms') : __('Fields should have labels for accessibility', 'eightshift-forms')}
-						icon={a11yWarning}
-					/>
-				</Container>
+					<ControlGroup.Item variant='primary'
+						hidden={!fieldHideLabel && fieldLabel?.length > 0}
+						className='es-uic-theme-orange'
+						centered
+					>
+						<RichLabel
+							label={fieldLabel === '' ? __('Label should not be empty', 'eightshift-forms') : __('Fields should have labels for accessibility', 'eightshift-forms')}
+							icon={a11yWarning}
+						/>
+					</ControlGroup.Item>
 
-				{typeof additionalControlsInner === 'function' ? additionalControlsInner(showFieldLabel && !(fieldHideLabel || fieldLabel === '')) : additionalControlsInner}
-			</ContainerGroup>
+					{typeof additionalControlsInner === 'function' ? additionalControlsInner(showFieldLabel && !(fieldHideLabel || fieldLabel === '')) : additionalControlsInner}
+				</div>
+			)}
 
-			<ContainerGroup hidden={!additionalControls}>{typeof additionalControls === 'function' ? additionalControls(showFieldLabel && !(fieldHideLabel || fieldLabel === '')) : additionalControls}</ContainerGroup>
+			{additionalControls && (
+				<div className='esf:flex esf:flex-col esf:gap-4'>{typeof additionalControls === 'function' ? additionalControls(showFieldLabel && !(fieldHideLabel || fieldLabel === '')) : additionalControls}</div>
+			)}
 		</>
 	);
 };
@@ -113,50 +112,42 @@ export const FieldOptionsLayout = (attributes) => {
 
 	return (
 		<>
-			<ContainerGroup>
+			<div className='esf:flex esf:flex-col esf:gap-4'>
 				{Object.entries(globalManifest.globalVariables.breakpoints)
 					?.toReversed()
 					?.map(([breakpoint], index) => (
-						<Container
+						<OptionPicker.Menu
 							key={breakpoint}
-							elevated={index === 0}
-						>
-							<OptionSelect
-								icon={index === 0 ? fieldWidth : <Icon icon={`screen${upperFirst(breakpoint)}`} />}
-								label={index === 0 ? __('Field width', 'eightshift-forms') : upperFirst(breakpoint)}
-								value={attributes[responsiveData.attribute[breakpoint]]}
-								options={[
-									index > 0 && {
-										endIcon: arrowsDown,
-										label: __('Inherit', 'eightshift-forms'),
-										value: undefined,
-										separator: 'below',
-									},
-									...Array.from({ length: manifest.options.fieldWidth.max - manifest.options.fieldWidth.min + 1 }, (_, i) => {
-										const value = manifest.options.fieldWidth.min + i;
+							icon={index === 0 ? fieldWidth : <Icon icon={`screen${upperFirst(breakpoint)}`} />}
+							label={index === 0 ? __('Field width', 'eightshift-forms') : upperFirst(breakpoint)}
+							value={attributes[responsiveData.attribute[breakpoint]]}
+							options={[
+								index > 0 && {
+									endIcon: arrowsDown,
+									label: __('Inherit', 'eightshift-forms'),
+									value: undefined,
+									separator: 'below',
+								},
+								...Array.from({ length: manifest.options.fieldWidth.max - manifest.options.fieldWidth.min + 1 }, (_, i) => {
+									const value = manifest.options.fieldWidth.min + i;
 
-										return { label: sprintf(_n('%d column', '%d columns', value, 'eightshift-forms'), value), value };
-									}).toReversed(),
-								].filter(Boolean)}
-								onChange={(value) => responsiveData.onChange(responsiveData.attribute[breakpoint], value)}
-								type='menu'
-								inline
-							/>
-						</Container>
+									return { label: sprintf(_n('%d column', '%d columns', value, 'eightshift-forms'), value), value };
+								}).toReversed(),
+							].filter(Boolean)}
+							onChange={(value) => responsiveData.onChange(responsiveData.attribute[breakpoint], value)}
+							inline
+						/>
 					))}
-			</ContainerGroup>
+			</div>
 
-			<ContainerGroup
-				hidden={fieldStyleOptions?.length < 1}
-				label={__('Style presets', 'eightshift-forms')}
-			>
-				{fieldStyleOptions?.map((option, index) => {
-					return (
-						<Container
-							key={index}
-							centered
-						>
+			{!(fieldStyleOptions?.length < 1) && (
+				<ControlGroup.Section
+					label={__('Style presets', 'eightshift-forms')}
+				>
+					{fieldStyleOptions?.map((option, index) => {
+						return (
 							<Checkbox
+								key={index}
 								label={option.label}
 								checked={fieldStyle.includes(option.value)}
 								onChange={(value) => {
@@ -164,10 +155,10 @@ export const FieldOptionsLayout = (attributes) => {
 									setAttributes({ [getAttrKey('fieldStyle', attributes, manifest)]: newValue });
 								}}
 							/>
-						</Container>
-					);
-				})}
-			</ContainerGroup>
+						);
+					})}
+				</ControlGroup.Section>
+			)}
 		</>
 	);
 };
@@ -182,47 +173,39 @@ export const FieldOptionsMore = (attributes) => {
 
 	return (
 		<>
-			<ContainerGroup label={__('Additional labels', 'eightshift-forms')}>
-				<Container>
-					<InputField
-						icon={fieldLabel}
-						label={__('Above field', 'eightshift-forms')}
-						value={fieldBeforeContent}
-						onChange={(value) => setAttributes({ [getAttrKey('fieldBeforeContent', attributes, manifest)]: value })}
-						inline
-					/>
-				</Container>
+			<ControlGroup.Section label={__('Additional labels', 'eightshift-forms')}>
+				<Input.Text
+					icon={fieldLabel}
+					label={__('Above field', 'eightshift-forms')}
+					value={fieldBeforeContent}
+					onChange={(value) => setAttributes({ [getAttrKey('fieldBeforeContent', attributes, manifest)]: value })}
+					inline
+				/>
 
-				<Container>
-					<InputField
-						icon={fieldHelpIcon}
-						label={__('Below field', 'eightshift-forms')}
-						value={fieldSuffixContent}
-						onChange={(value) => setAttributes({ [getAttrKey('fieldSuffixContent', attributes, manifest)]: value })}
-						inline
-					/>
-				</Container>
+				<Input.Text
+					icon={fieldHelpIcon}
+					label={__('Below field', 'eightshift-forms')}
+					value={fieldSuffixContent}
+					onChange={(value) => setAttributes({ [getAttrKey('fieldSuffixContent', attributes, manifest)]: value })}
+					inline
+				/>
 
-				<Container>
-					<InputField
-						icon={fieldAfterText}
-						label={__('Above help text', 'eightshift-forms')}
-						value={fieldAfterContent}
-						onChange={(value) => setAttributes({ [getAttrKey('fieldAfterContent', attributes, manifest)]: value })}
-						inline
-					/>
-				</Container>
+				<Input.Text
+					icon={fieldAfterText}
+					label={__('Above help text', 'eightshift-forms')}
+					value={fieldAfterContent}
+					onChange={(value) => setAttributes({ [getAttrKey('fieldAfterContent', attributes, manifest)]: value })}
+					inline
+				/>
 
-				<Container>
-					<InputField
-						icon={help}
-						label={__('Help text', 'eightshift-forms')}
-						value={fieldHelp}
-						onChange={(value) => setAttributes({ [getAttrKey('fieldHelp', attributes, manifest)]: value })}
-						inline
-					/>
-				</Container>
-			</ContainerGroup>
+				<Input.Text
+					icon={help}
+					label={__('Help text', 'eightshift-forms')}
+					value={fieldHelp}
+					onChange={(value) => setAttributes({ [getAttrKey('fieldHelp', attributes, manifest)]: value })}
+					inline
+				/>
+			</ControlGroup.Section>
 		</>
 	);
 };
@@ -234,15 +217,13 @@ export const FieldOptionsVisibility = (attributes) => {
 	const fieldDisabledOptions = checkAttr('fieldDisabledOptions', attributes, manifest);
 
 	return (
-		<Container>
-			<Toggle
-				icon={hide}
-				label={__('Hidden', 'eightshift-forms')}
-				checked={fieldHidden}
-				onChange={(value) => setAttributes({ [getAttrKey('fieldHidden', attributes, manifest)]: value })}
-				disabled={isOptionDisabled(getAttrKey('fieldHidden', attributes, manifest), fieldDisabledOptions)}
-			/>
-		</Container>
+		<Toggle
+			icon={hide}
+			label={__('Hidden', 'eightshift-forms')}
+			checked={fieldHidden}
+			onChange={(value) => setAttributes({ [getAttrKey('fieldHidden', attributes, manifest)]: value })}
+			disabled={isOptionDisabled(getAttrKey('fieldHidden', attributes, manifest), fieldDisabledOptions)}
+		/>
 	);
 };
 

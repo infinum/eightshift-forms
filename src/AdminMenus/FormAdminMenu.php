@@ -25,6 +25,8 @@ use EightshiftForms\Helpers\UtilsHelper;
 use EightshiftForms\Theme\AbstractTheme;
 use EightshiftFormsVendor\EightshiftLibs\AdminMenus\AbstractAdminMenu;
 use Override;
+use WP_Icon_Collections_Registry;
+use WP_Icons_Registry;
 
 /**
  * FormAdminMenu class.
@@ -109,18 +111,32 @@ class FormAdminMenu extends AbstractAdminMenu
 	}
 
 	/**
-	 * Get the URL to the icon to be used for this menu
-	 *
-	 * @return string The URL to the icon to be used for this menu.
-	 *                * Pass a base64-encoded SVG using a data URI, which will be colored to match
-	 *                  the color scheme. This should begin with 'data:image/svg+xml;base64,'.
-	 *                * Pass the name of a Dashicons helper class to use a font icon,
-	 *                  e.g. 'dashicons-chart-pie'.
-	 *                * Pass 'none' to leave div.wp-menu-image empty so an icon can be added via CSS.
+	 * Use a registered inline SVG on WordPress 7.2+, otherwise use the SVG painter.
 	 */
 	#[Override]
 	protected function getIcon(): string
 	{
+		// WordPress 7.1 has the registry but cannot render registered menu icons.
+		if (\version_compare(\get_bloginfo('version'), '7.2', '>=') && \function_exists('wp_register_icon') && \function_exists('wp_register_icon_collection')) {
+			$name = 'eightshift-forms/menu';
+			$label = $this->getTitle();
+			if (!WP_Icon_Collections_Registry::get_instance()->is_registered('eightshift-forms')) {
+				\wp_register_icon_collection('eightshift-forms', ['label' => $label]);
+			}
+
+			if (
+				WP_Icons_Registry::get_instance()->is_registered($name) || \wp_register_icon($name, [
+				'label' => $label,
+				'content' => '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="-1.75 -1.75 17.5 17.5">' .
+					'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ' .
+					'd="M8 .5H1.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V8m-11 2.5h11M3.5 3h2m-2 2.5h1' .
+					'M8.994 7.506l-3 .54l.5-3.04l4.23-4.21a1 1 0 0 1 1.42 0l1.06 1.06a1 1 0 0 1 0 1.42z"/></svg>',
+				])
+			) {
+				return $name;
+			}
+		}
+
 		return 'data:image/svg+xml;base64,' . \base64_encode(UtilsHelper::getUtilsIcons('menuIcon')); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 

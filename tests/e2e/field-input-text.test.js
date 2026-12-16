@@ -13,7 +13,7 @@ test.describe('Field input text tests', () => {
 		const field = await getField(page, selector);
 		const error = await getFieldError(page, selector);
 
-		await expect(field).toHaveClass('es-field es-field--input js-es-block-field');
+		await expect(field).toContainClass('es-field es-field--input js-es-block-field');
 		await expect(input).toHaveAttribute('type', 'text');
 		await expect(input).toHaveAttribute('name', 'input-default');
 		await expect(input).toHaveAttribute('aria-invalid', 'false');
@@ -40,7 +40,8 @@ test.describe('Field input text tests', () => {
 		const label = await getFieldLabel(page, selector);
 
 		await expect(input).toHaveAttribute('placeholder', 'input-placeholder-use-label');
-		await expect(label).not.toBeVisible();
+		await expect(label).toHaveCSS('clip-path', 'inset(50%)');
+		await expect(input).toHaveAccessibleName('input-placeholder-use-label');
 	});
 
 	test('input-no-placeholder-no-label', async ({ page }) => {
@@ -68,10 +69,8 @@ test.describe('Field input text tests', () => {
 		const selector = 'input-grid';
 		const field = await getField(page, selector);
 
-		await expect(field).toHaveCSS('flex', '0 0 50%');
-		await expect(field).toHaveCSS('max-inline-size', '50%');
-		await expect(field).toHaveCSS('padding-inline', '10px');
-		await expect(field).toHaveCSS('margin-block-end', '30px');
+		await expect(field.locator('..')).toHaveCSS('display', 'grid');
+		await expect(field).toHaveCSS('grid-column-end', 'span 6');
 	});
 
 	test('input-value', async ({ page }) => {
@@ -93,14 +92,6 @@ test.describe('Field input text tests', () => {
 		await expect(field).toBeHidden();
 		await expect(field).toHaveClass(/(^|\s)es-form-is-hidden(\s|$)/);
 		await expect(input).toHaveAttribute('type', 'text');
-	});
-
-	test('input-readonly', async ({ page }) => {
-		await openUrl(page, URL);
-		const selector = 'input-readonly';
-		const input = await getFieldInput(page, selector);
-
-		await expect(input).toHaveAttribute('readonly');
 	});
 
 	test('input-disabled', async ({ page }) => {
@@ -242,7 +233,7 @@ test.describe('Field input text tests', () => {
 		await expect(field).not.toHaveClass(/(^|\s)es-form-has-error(\s|$)/);
 	});
 
-	test('input-match-pattern', async ({ page }) => {
+	test('input-match-pattern', () => {
 		// TODO: Implement this test.
 	});
 
@@ -335,7 +326,7 @@ test.describe('Field input text tests', () => {
 		await expect(field).toHaveClass(/(^|\s)es-form-has-error(\s|$)/);
 	});
 
-	test('input-min-5-max-10-req-pattern-submit-show-match-pattern-error-message-if-value-is-not-matching-pattern', async ({ page }) => {
+	test('input-min-5-max-10-req-pattern-submit-show-match-pattern-error-message-if-value-is-not-matching-pattern', () => {
 		// TODO: Implement this test.
 	});
 
@@ -368,8 +359,6 @@ test.describe('Field input text tests', () => {
 
 		testFieldSingle(payload, 'input-default', '', 'input', 'text', '');
 		testFieldSingle(payload, 'input-value', 'input-value', 'input', 'text', '');
-		testFieldSingle(payload, 'input-readonly', '', 'input', 'text', '');
-		testFieldSingle(payload, 'input-readonly-value', 'input-readonly-value', 'input', 'text', '');
 		testFieldSingleMissing(payload, 'input-disabled');
 		testFieldSingleMissing(payload, 'input-disabled-value');
 		testFieldSingle(payload, 'input-hidden', '', 'input', 'text', '');

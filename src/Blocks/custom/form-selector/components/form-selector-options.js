@@ -1,13 +1,13 @@
 import { SettingsButton, GlobalSettingsButton } from '../../../components/utils';
-import { ButtonGroup, ContainerPanel } from '@eightshift/ui-components';
+import { ButtonGroup, Panel } from '@eightshift/ui-components';
 
 export const FormSelectorOptions = () => {
 	return (
-		<ContainerPanel>
+		<Panel>
 			<ButtonGroup>
 				<SettingsButton />
 				<GlobalSettingsButton />
 			</ButtonGroup>
-		</ContainerPanel>
+		</Panel>
 	);
 };

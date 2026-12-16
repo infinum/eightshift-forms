@@ -3,7 +3,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { select } from '@wordpress/data';
 import apiFetch from '@wordpress/api-fetch';
 import { getAttrKey, checkAttr } from '@eightshift/frontend-libs-tailwind/scripts';
-import { RichLabel, Notice, Button, InputField, Toggle, Container, ContainerGroup, Spacer, Modal, HStack, BaseControl, OptionSelect } from '@eightshift/ui-components';
+import { RichLabel, Notice, Button, Toggle, Spacer, Modal, HStack, BaseControl, ControlGroup, OptionPicker, Input } from '@eightshift/ui-components';
 import { Spinner, conditionalVisibility, hide, lightBulb, play, plusCircle, trash, treeAlt, visible } from '@eightshift/ui-components/icons';
 import { getConstantsOptions } from '../../utils';
 import { CONDITIONAL_TAGS_ACTIONS_LABELS, CONDITIONAL_TAGS_ACTIONS_INVERSE_LABELS, CONDITIONAL_TAGS_OPERATORS_LABELS } from './conditional-tags-labels';
@@ -44,24 +44,23 @@ export const ConditionalTagsOptions = (attributes) => {
 
 		return (
 			<>
-				<Container
-					className='esf:w-fit'
+				<ControlGroup.Item
+					className='esf:w-fit esf:min-h-36 esf:py-4!'
 					standalone
 					centered
-					compact
 				>
 					<RichLabel
 						icon={conditionalTagsRules[0] === 'hide' ? hide : visible}
 						label={sprintf(__('Field is %s', 'eightshift-forms'), CONDITIONAL_TAGS_ACTIONS_LABELS[conditionalTagsRules[0]])}
 					/>
-				</Container>
+				</ControlGroup.Item>
 
 				<Spacer />
 
 				<RichLabel label={sprintf(__('%s "%s" if', 'eightshift-forms'), CONDITIONAL_TAGS_ACTIONS_INVERSE_LABELS[conditionalTagsRules[0]], conditionalTagsBlockName)} />
 
 				{conditionalTagsRules?.[1]?.map((_, index) => (
-					<ContainerGroup label={conditionalTagsRules?.[1]?.length > 1 && index > 0 && __('or when', 'eightshift-forms')}>
+					<ControlGroup.Section label={conditionalTagsRules?.[1]?.length > 1 && index > 0 && __('or when', 'eightshift-forms')}>
 						{conditionalTagsRules?.[1]?.[index]?.map((_, innerIndex) => {
 							return (
 								<ConditionalTagsItem
@@ -72,7 +71,7 @@ export const ConditionalTagsOptions = (attributes) => {
 								/>
 							);
 						})}
-					</ContainerGroup>
+					</ControlGroup.Section>
 				))}
 
 				<Button
@@ -105,12 +104,12 @@ export const ConditionalTagsOptions = (attributes) => {
 
 		return (
 			<>
-				<Container
+				<ControlGroup.Item
 					lessSpaceStart
 					lessSpaceEnd
 				>
 					<HStack noWrap>
-						<OptionSelect
+						<OptionPicker.Menu
 							aria-label={__('Field', 'eightshift-forms')}
 							value={fieldValue}
 							options={formFields
@@ -130,10 +129,9 @@ export const ConditionalTagsOptions = (attributes) => {
 								conditionalTagsRules[1][parent][index][2] = '';
 								setAttributes({ [conditionalTagsRulesKey]: [...conditionalTagsRules] });
 							}}
-							type='menu'
 						/>
 
-						<OptionSelect
+						<OptionPicker.Menu
 							aria-label={__('Comparator', 'eightshift-forms')}
 							value={operatorValue}
 							options={getConstantsOptions(CONDITIONAL_TAGS_OPERATORS_LABELS)}
@@ -141,10 +139,9 @@ export const ConditionalTagsOptions = (attributes) => {
 								conditionalTagsRules[1][parent][index][1] = value;
 								setAttributes({ [conditionalTagsRulesKey]: [...conditionalTagsRules] });
 							}}
-							type='menu'
 						/>
 
-						<OptionSelect
+						<OptionPicker.Menu
 							aria-label={__('Value', 'eightshift-forms')}
 							hidden={!showRuleValuePicker}
 							value={conditionalTagsRules?.[1]?.[parent]?.[index]?.[2]}
@@ -153,10 +150,9 @@ export const ConditionalTagsOptions = (attributes) => {
 								conditionalTagsRules[1][parent][index][2] = value;
 								setAttributes({ [conditionalTagsRulesKey]: [...conditionalTagsRules] });
 							}}
-							type='menu'
 						/>
 
-						<InputField
+						<Input.Text
 							hidden={showRuleValuePicker}
 							value={inputCheck}
 							onBlur={() => setAttributes({ [conditionalTagsRulesKey]: [...conditionalTagsRules] })}
@@ -168,7 +164,7 @@ export const ConditionalTagsOptions = (attributes) => {
 						/>
 
 						<Button
-							className='esf:ml-auto'
+							className='esf:ml-auto es-uic-theme-red'
 							icon={trash}
 							onClick={() => {
 								conditionalTagsRules[1][parent].splice(index, 1);
@@ -178,14 +174,14 @@ export const ConditionalTagsOptions = (attributes) => {
 								}
 								setAttributes({ [conditionalTagsRulesKey]: [...conditionalTagsRules] });
 							}}
-							type='dangerGhost'
+							type='ghost'
 							aria-label={__('Remove', 'eightshift-forms')}
 							tooltip
 						/>
 					</HStack>
-				</Container>
+				</ControlGroup.Item>
 
-				<Container
+				<ControlGroup.Item
 					hidden={total !== index + 1}
 					className='esf:justify-end'
 					lessSpaceEnd
@@ -200,7 +196,7 @@ export const ConditionalTagsOptions = (attributes) => {
 					>
 						{__('AND', 'eightshift-forms')}
 					</Button>
-				</Container>
+				</ControlGroup.Item>
 			</>
 		);
 	};
@@ -209,25 +205,20 @@ export const ConditionalTagsOptions = (attributes) => {
 
 	if (!formFields) {
 		return (
-			<Container
-				standalone
-				centered
+			<BaseControl
+				icon={conditionalVisibility}
+				label={__('Conditional visibility', 'eightshift-forms')}
+				inline
+				className='esf:w-full'
 			>
-				<BaseControl
-					icon={conditionalVisibility}
-					label={__('Conditional visibility', 'eightshift-forms')}
-					inline
-					className='esf:w-full'
-				>
-					<Spinner />
-				</BaseControl>
-			</Container>
+				<Spinner />
+			</BaseControl>
 		);
 	}
 
 	if (formFields?.length < 1) {
 		return (
-			<Container
+			<ControlGroup.Item
 				standalone
 				centered
 			>
@@ -236,29 +227,27 @@ export const ConditionalTagsOptions = (attributes) => {
 					label={__('Conditional visibility unavailable', 'eightshift-forms')}
 					subtitle={__('Field(s) may be missing a name', 'eightshift-forms')}
 				/>
-			</Container>
+			</ControlGroup.Item>
 		);
 	}
 
 	return (
 		<>
-			<ContainerGroup>
-				<Container>
-					<Toggle
-						icon={conditionalVisibility}
-						label={__('Conditional visibility', 'eightshift-forms')}
-						checked={conditionalTagsUse}
-						onChange={(value) => {
-							setAttributes({ [conditionalTagsUseKey]: value });
-							setAttributes({
-								[conditionalTagsRulesKey]: !value ? undefined : [globalManifest.comparatorActions.HIDE, []],
-							});
-						}}
-					/>
-				</Container>
+			<div className='esf:flex esf:flex-col esf:gap-4'>
+				<Toggle
+					icon={conditionalVisibility}
+					label={__('Conditional visibility', 'eightshift-forms')}
+					checked={conditionalTagsUse}
+					onChange={(value) => {
+						setAttributes({ [conditionalTagsUseKey]: value });
+						setAttributes({
+							[conditionalTagsRulesKey]: !value ? undefined : [globalManifest.comparatorActions.HIDE, []],
+						});
+					}}
+				/>
 
-				<Container hidden={!conditionalTagsUse}>
-					<OptionSelect
+				{conditionalTagsUse && (
+					<OptionPicker.Buttons
 						icon={play}
 						label={__('Starting state', 'eightshift-forms')}
 						value={conditionalTagsRules?.[0]}
@@ -271,57 +260,56 @@ export const ConditionalTagsOptions = (attributes) => {
 						}}
 						inline
 					/>
-				</Container>
+				)}
 
-				<Container hidden={!conditionalTagsUse}>
-					{conditionalTagsIsHidden && (
-						<>
+				{conditionalTagsUse && (
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						{conditionalTagsIsHidden && (
 							<Notice
 								label={__('Field is hidden.', 'eightshift-forms')}
 								subtitle={__('This might introduce issues if used with conditional tags.', 'eightshift-forms')}
 								type='warning'
 							/>
-							<Spacer />
-						</>
-					)}
+						)}
 
-					<BaseControl
-						icon={treeAlt}
-						label={__('Rules', 'eightshift-forms')}
-						// Translators: %d refers to the number of active rules
-						subtitle={rulesCount > 0 && sprintf(_n('%d added', '%d added', rulesCount, 'eightshift-forms'), rulesCount)}
-						inline
-					>
-						<Modal
-							className='esf:max-w-lg!'
-							title={__('Conditional visibility', 'eightshift-forms')}
-							triggerLabel={__('Manage', 'eightshift-forms')}
-							actions={
-								<>
-									<RichLabel
-										label={__("Can't find a field?", 'eightshift-forms')}
-										subtitle={__('Make sure the form is saved, and all fields have a name set.', 'eightshift-forms')}
-										icon={lightBulb}
-										type='warning'
-									/>
-
-									<Button
-										type='selected'
-										slot='close'
-										className='esf:ml-auto'
-									>
-										{__('Close', 'eightshift-forms')}
-									</Button>
-								</>
-							}
-							noCloseButton
-							noClickToDismiss
+						<BaseControl
+							icon={treeAlt}
+							label={__('Rules', 'eightshift-forms')}
+							// Translators: %d refers to the number of active rules
+							subtitle={rulesCount > 0 && sprintf(_n('%d added', '%d added', rulesCount, 'eightshift-forms'), rulesCount)}
+							inline
 						>
-							<ConditionalTagsType />
-						</Modal>
-					</BaseControl>
-				</Container>
-			</ContainerGroup>
+							<Modal
+								className='esf:max-w-lg!'
+								title={__('Conditional visibility', 'eightshift-forms')}
+								triggerLabel={__('Manage', 'eightshift-forms')}
+								actions={
+									<>
+										<RichLabel
+											label={__("Can't find a field?", 'eightshift-forms')}
+											subtitle={__('Make sure the form is saved, and all fields have a name set.', 'eightshift-forms')}
+											icon={lightBulb}
+											type='warning'
+										/>
+
+										<Button
+											type='primary'
+											slot='close'
+											className='esf:ml-auto'
+										>
+											{__('Close', 'eightshift-forms')}
+										</Button>
+									</>
+								}
+								noCloseButton
+								noClickToDismiss
+							>
+								<ConditionalTagsType />
+							</Modal>
+						</BaseControl>
+					</div>
+				)}
+			</div>
 		</>
 	);
 };

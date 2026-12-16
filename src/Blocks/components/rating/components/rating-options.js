@@ -5,7 +5,7 @@ import { FieldOptions, FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibil
 import { isOptionDisabled, NameField } from '../../utils';
 import { ConditionalTagsOptions } from '../../conditional-tags/components/conditional-tags-options';
 import { checks, googleTagManager, none, requiredAlt, star, titleGeneric, moreH, sliders, tag, design } from '@eightshift/ui-components/icons';
-import { ContainerPanel, InputField, Toggle, NumberPicker, Container, ContainerGroup, Tab, TabList, Tabs, TabPanel } from '@eightshift/ui-components';
+import { Panel, Input, Toggle, ControlGroup, Tab, TabList, Tabs, TabPanel } from '@eightshift/ui-components';
 import manifest from '../manifest.json';
 
 export const RatingOptions = (attributes) => {
@@ -22,7 +22,7 @@ export const RatingOptions = (attributes) => {
 	const ratingAmount = checkAttr('ratingAmount', attributes, manifest);
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -51,7 +51,7 @@ export const RatingOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={ratingName}
 						attribute={getAttrKey('ratingName', attributes, manifest)}
@@ -62,56 +62,50 @@ export const RatingOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<Container standalone>
-						<NumberPicker
-							icon={star}
-							label={__('Number of stars', 'eightshift-forms')}
-							value={ratingAmount}
-							onChange={(value) => setAttributes({ [getAttrKey('ratingAmount', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('ratingAmount', attributes, manifest), ratingDisabledOptions)}
-							min={1}
-							max={10}
-							inline
-						/>
-					</Container>
+					<Input.Number
+						icon={star}
+						label={__('Number of stars', 'eightshift-forms')}
+						value={ratingAmount}
+						onChange={(value) => setAttributes({ [getAttrKey('ratingAmount', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('ratingAmount', attributes, manifest), ratingDisabledOptions)}
+						min={1}
+						max={10}
+						inline
+					/>
 
-					<Container standalone>
-						<NumberPicker
-							icon={titleGeneric}
-							label={__('Initial value', 'eightshift-forms')}
-							placeholder={__('Enter initial value', 'eightshift-forms')}
-							value={ratingValue}
-							onChange={(value) => setAttributes({ [getAttrKey('ratingValue', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('ratingValue', attributes, manifest), ratingDisabledOptions)}
-							min={0}
-							max={ratingAmount}
-							fixedWidth={2}
-							inline
-						/>
-					</Container>
+					<Input.Number
+						icon={titleGeneric}
+						label={__('Initial value', 'eightshift-forms')}
+						placeholder={__('Enter initial value', 'eightshift-forms')}
+						value={ratingValue}
+						onChange={(value) => setAttributes({ [getAttrKey('ratingValue', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('ratingValue', attributes, manifest), ratingDisabledOptions)}
+						min={0}
+						max={ratingAmount}
+						fixedWidth={2}
+						inline
+					/>
 
-					<ContainerGroup>
+					<div className='esf:flex esf:flex-col esf:gap-4'>
 						<FieldOptionsVisibility
 							{...props('field', attributes, {
 								fieldDisabledOptions: ratingDisabledOptions,
 							})}
 						/>
 
-						<Container>
-							<Toggle
-								icon={none}
-								label={__('Disabled', 'eightshift-forms')}
-								checked={ratingIsDisabled}
-								onChange={(value) => setAttributes({ [getAttrKey('ratingIsDisabled', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('ratingIsDisabled', attributes, manifest), ratingDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						<Toggle
+							icon={none}
+							label={__('Disabled', 'eightshift-forms')}
+							checked={ratingIsDisabled}
+							onChange={(value) => setAttributes({ [getAttrKey('ratingIsDisabled', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('ratingIsDisabled', attributes, manifest), ratingDisabledOptions)}
+						/>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptions
 						{...props('field', attributes, {
 							fieldDisabledOptions: ratingDisabledOptions,
@@ -123,35 +117,33 @@ export const RatingOptions = (attributes) => {
 							fieldDisabledOptions: ratingDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptionsLayout
 						{...props('field', attributes, {
 							fieldDisabledOptions: ratingDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<Container standalone>
-						<Toggle
-							icon={requiredAlt}
-							label={__('Required', 'eightshift-forms')}
-							checked={ratingIsRequired}
-							onChange={(value) => setAttributes({ [getAttrKey('ratingIsRequired', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('ratingIsRequired', attributes, manifest), ratingDisabledOptions)}
-						/>
-					</Container>
-				</ContainerPanel>
+				<Panel>
+					<Toggle
+						icon={requiredAlt}
+						label={__('Required', 'eightshift-forms')}
+						checked={ratingIsRequired}
+						onChange={(value) => setAttributes({ [getAttrKey('ratingIsRequired', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('ratingIsRequired', attributes, manifest), ratingDisabledOptions)}
+					/>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
 							conditionalTagsBlockName: ratingName,
@@ -159,19 +151,17 @@ export const RatingOptions = (attributes) => {
 						})}
 					/>
 
-					<ContainerGroup label={__('Tracking', 'eightshift-forms')}>
-						<Container>
-							<InputField
-								icon={googleTagManager}
-								label={__('GTM tracking code', 'eightshift-forms')}
-								value={ratingTracking}
-								onChange={(value) => setAttributes({ [getAttrKey('ratingTracking', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('ratingTracking', attributes, manifest), ratingDisabledOptions)}
-								monospaceFont
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+					<ControlGroup.Section label={__('Tracking', 'eightshift-forms')}>
+						<Input.Text
+							icon={googleTagManager}
+							label={__('GTM tracking code', 'eightshift-forms')}
+							value={ratingTracking}
+							onChange={(value) => setAttributes({ [getAttrKey('ratingTracking', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('ratingTracking', attributes, manifest), ratingDisabledOptions)}
+							monospaceFont
+						/>
+					</ControlGroup.Section>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

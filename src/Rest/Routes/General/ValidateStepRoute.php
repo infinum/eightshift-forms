@@ -217,7 +217,7 @@ class ValidateStepRoute extends AbstractIntegrationFormSubmit
 			}
 
 			// If nothing is valid go to normal next step.
-			if ($nextStep === '' || $nextStep === '0') {
+			if ($nextStep === '') {
 				$nextStep = $this->getNextStepRegular($steps, $currentStep);
 			}
 		} else {

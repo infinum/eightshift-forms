@@ -1,4 +1,4 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { GoodbitsEditor } from './components/goodbits-editor';
 import { GoodbitsOptions } from './components/goodbits-options';
 
@@ -7,13 +7,13 @@ export const Goodbits = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<GoodbitsOptions
 					{...props}
 					clientId={props.clientId}
 					itemIdKey={itemIdKey}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<GoodbitsEditor
 				{...props}
 				itemIdKey={itemIdKey}

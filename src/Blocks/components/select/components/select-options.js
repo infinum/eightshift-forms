@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { checks, fieldPlaceholder, googleTagManager, optionListAlt, search, design, moreH, requiredAlt, sliders, tag, none, optionList, chevronRight, chevronLeft, buttonGhost } from '@eightshift/ui-components/icons';
 import { checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { NumberPicker, ContainerPanel, InputField, Toggle, Tab, TabList, Tabs, TabPanel, Container, ContainerGroup, OptionSelect } from '@eightshift/ui-components';
+import { Input, Panel, Toggle, Tab, TabList, Tabs, TabPanel, ControlGroup, OptionPicker } from '@eightshift/ui-components';
 import { FieldOptions, FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibility } from '../../field/components/field-options';
 import { isOptionDisabled, NameField } from './../../utils';
 import { ConditionalTagsOptions } from '../../conditional-tags/components/conditional-tags-options';
@@ -31,7 +31,7 @@ export const SelectOptions = (attributes) => {
 	const selectShowAs = checkAttr('selectShowAs', attributes, manifest);
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -60,7 +60,7 @@ export const SelectOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={selectName}
 						attribute={getAttrKey('selectName', attributes, manifest)}
@@ -71,67 +71,58 @@ export const SelectOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<Container standalone>
-						<OptionSelect
-							icon={optionListAlt}
-							label={__('Show as', 'eightshift-forms')}
-							value={selectShowAs || 'select'}
-							options={globalManifest.showAsMap.options}
-							disabled={isOptionDisabled(getAttrKey('selectShowAs', attributes, manifest), selectDisabledOptions)}
-							onChange={(value) => setAttributes({ [getAttrKey('selectShowAs', attributes, manifest)]: value === 'select' ? '' : value })}
-							type='menu'
-							inline
+					<OptionPicker.Menu
+						icon={optionListAlt}
+						label={__('Show as', 'eightshift-forms')}
+						value={selectShowAs || 'select'}
+						options={globalManifest.showAsMap.options}
+						disabled={isOptionDisabled(getAttrKey('selectShowAs', attributes, manifest), selectDisabledOptions)}
+						onChange={(value) => setAttributes({ [getAttrKey('selectShowAs', attributes, manifest)]: value === 'select' ? '' : value })}
+					inline
+					/>
+
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<Toggle
+							icon={optionList}
+							label={__('Allow selecting multiple items', 'eightshift-forms')}
+							checked={selectIsMultiple}
+							onChange={(value) => {
+								setAttributes({ [getAttrKey('selectIsMultiple', attributes, manifest)]: value });
+								setAttributes({ [getAttrKey('selectMaxCount', attributes, manifest)]: undefined });
+								setAttributes({ [getAttrKey('selectMinCount', attributes, manifest)]: undefined });
+							}}
+							disabled={isOptionDisabled(getAttrKey('selectIsMultiple', attributes, manifest), selectDisabledOptions)}
 						/>
-					</Container>
 
-					<ContainerGroup>
-						<Container>
-							<Toggle
-								icon={optionList}
-								label={__('Allow selecting multiple items', 'eightshift-forms')}
-								checked={selectIsMultiple}
-								onChange={(value) => {
-									setAttributes({ [getAttrKey('selectIsMultiple', attributes, manifest)]: value });
-									setAttributes({ [getAttrKey('selectMaxCount', attributes, manifest)]: undefined });
-									setAttributes({ [getAttrKey('selectMinCount', attributes, manifest)]: undefined });
-								}}
-								disabled={isOptionDisabled(getAttrKey('selectIsMultiple', attributes, manifest), selectDisabledOptions)}
-							/>
-						</Container>
+						<Toggle
+							icon={search}
+							label={__('Allow searching options', 'eightshift-forms')}
+							checked={selectUseSearch}
+							onChange={(value) => setAttributes({ [getAttrKey('selectUseSearch', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('selectUseSearch', attributes, manifest), selectDisabledOptions)}
+						/>
+					</div>
 
-						<Container>
-							<Toggle
-								icon={search}
-								label={__('Allow searching options', 'eightshift-forms')}
-								checked={selectUseSearch}
-								onChange={(value) => setAttributes({ [getAttrKey('selectUseSearch', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('selectUseSearch', attributes, manifest), selectDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-
-					<ContainerGroup>
+					<div className='esf:flex esf:flex-col esf:gap-4'>
 						<FieldOptionsVisibility
 							{...props('field', attributes, {
 								fieldDisabledOptions: selectDisabledOptions,
 							})}
 						/>
 
-						<Container>
-							<Toggle
-								icon={none}
-								label={__('Disabled', 'eightshift-forms')}
-								checked={selectIsDisabled}
-								onChange={(value) => setAttributes({ [getAttrKey('selectIsDisabled', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('selectIsDisabled', attributes, manifest), selectDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						<Toggle
+							icon={none}
+							label={__('Disabled', 'eightshift-forms')}
+							checked={selectIsDisabled}
+							onChange={(value) => setAttributes({ [getAttrKey('selectIsDisabled', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('selectIsDisabled', attributes, manifest), selectDisabledOptions)}
+						/>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptions
 						{...props('field', attributes, {
 							fieldDisabledOptions: selectDisabledOptions,
@@ -142,16 +133,14 @@ export const SelectOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<InputField
-										actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
-										icon={fieldPlaceholder}
-										label={__('Placeholder', 'eightshift-forms')}
-										value={selectPlaceholder}
-										onChange={(value) => setAttributes({ [getAttrKey('selectPlaceholder', attributes, manifest)]: value })}
-										disabled={isOptionDisabled(getAttrKey('selectPlaceholder', attributes, manifest), selectDisabledOptions)}
-									/>
-								</Container>
+								<Input.Text
+									actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
+									icon={fieldPlaceholder}
+									label={__('Placeholder', 'eightshift-forms')}
+									value={selectPlaceholder}
+									onChange={(value) => setAttributes({ [getAttrKey('selectPlaceholder', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('selectPlaceholder', attributes, manifest), selectDisabledOptions)}
+								/>
 							);
 						}}
 						additionalControlsInner={(hasLabel) => {
@@ -160,23 +149,21 @@ export const SelectOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<Toggle
-										icon={buttonGhost}
-										label={__('Show as placeholder', 'eightshift-forms')}
-										checked={selectUseLabelAsPlaceholder}
-										onChange={(value) => {
-											if (value) {
-												setAttributes({
-													[getAttrKey('selectPlaceholder', attributes, manifest)]: undefined,
-													[getAttrKey('selectUseLabelAsPlaceholder', attributes, manifest)]: value,
-												});
-											} else {
-												setAttributes({ [getAttrKey('selectUseLabelAsPlaceholder', attributes, manifest)]: value });
-											}
-										}}
-									/>
-								</Container>
+								<Toggle
+									icon={buttonGhost}
+									label={__('Show as placeholder', 'eightshift-forms')}
+									checked={selectUseLabelAsPlaceholder}
+									onChange={(value) => {
+										if (value) {
+											setAttributes({
+												[getAttrKey('selectPlaceholder', attributes, manifest)]: undefined,
+												[getAttrKey('selectUseLabelAsPlaceholder', attributes, manifest)]: value,
+											});
+										} else {
+											setAttributes({ [getAttrKey('selectUseLabelAsPlaceholder', attributes, manifest)]: value });
+										}
+									}}
+								/>
 							);
 						}}
 					/>
@@ -186,34 +173,32 @@ export const SelectOptions = (attributes) => {
 							fieldDisabledOptions: selectDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptionsLayout
 						{...props('field', attributes, {
 							fieldDisabledOptions: selectDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<Container standalone>
-						<Toggle
-							icon={requiredAlt}
-							label={__('Required', 'eightshift-forms')}
-							checked={selectIsRequired}
-							onChange={(value) => setAttributes({ [getAttrKey('selectIsRequired', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('selectIsRequired', attributes, manifest), selectDisabledOptions)}
-						/>
-					</Container>
+				<Panel>
+					<Toggle
+						icon={requiredAlt}
+						label={__('Required', 'eightshift-forms')}
+						checked={selectIsRequired}
+						onChange={(value) => setAttributes({ [getAttrKey('selectIsRequired', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('selectIsRequired', attributes, manifest), selectDisabledOptions)}
+					/>
 
-					<ContainerGroup hidden={!selectIsMultiple}>
-						<Container>
-							<NumberPicker
+					{selectIsMultiple && (
+						<div className='esf:flex esf:flex-col esf:gap-4'>
+							<Input.Number
 								icon={chevronRight}
 								label={__('Min. selected options', 'eightshift-forms')}
 								value={selectMinCount}
@@ -224,10 +209,8 @@ export const SelectOptions = (attributes) => {
 								fixedWidth={4}
 								inline
 							/>
-						</Container>
 
-						<Container>
-							<NumberPicker
+							<Input.Number
 								icon={chevronLeft}
 								label={__('Max. selected options', 'eightshift-forms')}
 								value={selectMaxCount}
@@ -238,13 +221,13 @@ export const SelectOptions = (attributes) => {
 								fixedWidth={4}
 								inline
 							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						</div>
+					)}
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
 							conditionalTagsBlockName: selectName,
@@ -252,19 +235,17 @@ export const SelectOptions = (attributes) => {
 						})}
 					/>
 
-					<ContainerGroup label={__('Tracking', 'eightshift-forms')}>
-						<Container>
-							<InputField
-								icon={googleTagManager}
-								label={__('GTM tracking code', 'eightshift-forms')}
-								value={selectTracking}
-								onChange={(value) => setAttributes({ [getAttrKey('selectTracking', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('selectTracking', attributes, manifest), selectDisabledOptions)}
-								monospaceFont
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+					<ControlGroup.Section label={__('Tracking', 'eightshift-forms')}>
+						<Input.Text
+							icon={googleTagManager}
+							label={__('GTM tracking code', 'eightshift-forms')}
+							value={selectTracking}
+							onChange={(value) => setAttributes({ [getAttrKey('selectTracking', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('selectTracking', attributes, manifest), selectDisabledOptions)}
+							monospaceFont
+						/>
+					</ControlGroup.Section>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

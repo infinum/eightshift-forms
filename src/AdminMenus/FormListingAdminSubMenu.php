@@ -44,7 +44,7 @@ class FormListingAdminSubMenu extends AbstractAdminSubMenu
 					$this->getMenuTitle(),
 					$this->getCapability(),
 					$this->getMenuSlug(),
-					$this->processAdminSubmenu(...)
+					fn () => $this->processAdminSubmenu('')
 				);
 			},
 			20

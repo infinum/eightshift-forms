@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { DynamicEditor } from './components/dynamic-editor';
 import { DynamicOptions } from './components/dynamic-options';
 
 export const Dynamic = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<DynamicOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<DynamicEditor {...props} />
 		</>
 	);

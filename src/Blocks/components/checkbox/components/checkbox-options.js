@@ -1,7 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { checkAttr, getAttrKey, MediaPicker, props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { ContainerPanel, InputField, Toggle, Tab, TabList, Tabs, TabPanel, Container, ContainerGroup, RichLabel, BaseControl, Switch } from '@eightshift/ui-components';
+import { Panel, Input, Toggle, Tab, TabList, Tabs, TabPanel, ControlGroup, RichLabel, BaseControl, Switch } from '@eightshift/ui-components';
 import { a11yWarning, checkSquare, googleTagManager, hide, none, sliders, tag, design, moreH, iconGeneric } from '@eightshift/ui-components/icons';
 import { isOptionDisabled, NameField } from './../../utils';
 import { ConditionalTagsOptions } from '../../conditional-tags/components/conditional-tags-options';
@@ -24,7 +24,7 @@ export const CheckboxOptions = (attributes) => {
 	const checkboxIsHidden = checkAttr('checkboxIsHidden', attributes, manifest);
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -48,7 +48,7 @@ export const CheckboxOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={checkboxValue}
 						attribute={getAttrKey('checkboxValue', attributes, manifest)}
@@ -60,81 +60,71 @@ export const CheckboxOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<Container standalone>
+					<Toggle
+						icon={checkSquare}
+						label={__('Selected', 'eightshift-forms')}
+						checked={checkboxIsChecked}
+						onChange={(value) => setAttributes({ [getAttrKey('checkboxIsChecked', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('checkboxIsChecked', attributes, manifest), checkboxDisabledOptions)}
+					/>
+
+					<div className='esf:flex esf:flex-col esf:gap-4'>
 						<Toggle
-							icon={checkSquare}
-							label={__('Selected', 'eightshift-forms')}
-							checked={checkboxIsChecked}
-							onChange={(value) => setAttributes({ [getAttrKey('checkboxIsChecked', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('checkboxIsChecked', attributes, manifest), checkboxDisabledOptions)}
+							icon={hide}
+							label={__('Hidden', 'eightshift-forms')}
+							checked={checkboxIsHidden}
+							onChange={(value) => setAttributes({ [getAttrKey('checkboxIsHidden', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('checkboxIsHidden', attributes, manifest), checkboxDisabledOptions)}
 						/>
-					</Container>
 
-					<ContainerGroup>
-						<Container>
-							<Toggle
-								icon={hide}
-								label={__('Hidden', 'eightshift-forms')}
-								checked={checkboxIsHidden}
-								onChange={(value) => setAttributes({ [getAttrKey('checkboxIsHidden', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('checkboxIsHidden', attributes, manifest), checkboxDisabledOptions)}
-							/>
-						</Container>
-
-						<Container>
-							<Toggle
-								icon={none}
-								label={__('Disabled', 'eightshift-forms')}
-								checked={checkboxIsDisabled}
-								onChange={(value) => setAttributes({ [getAttrKey('checkboxIsDisabled', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('checkboxIsDisabled', attributes, manifest), checkboxDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						<Toggle
+							icon={none}
+							label={__('Disabled', 'eightshift-forms')}
+							checked={checkboxIsDisabled}
+							onChange={(value) => setAttributes({ [getAttrKey('checkboxIsDisabled', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('checkboxIsDisabled', attributes, manifest), checkboxDisabledOptions)}
+						/>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<ContainerGroup>
-						<Container>
-							<InputField
-								icon={tag}
-								label={__('Label', 'eightshift-forms')}
-								type='multiline'
-								value={checkboxHideLabelText ? null : checkboxLabel}
-								onChange={(value) => setAttributes({ [getAttrKey('checkboxLabel', attributes, manifest)]: value })}
-								disabled={checkboxHideLabelText || isOptionDisabled(getAttrKey('checkboxLabel', attributes, manifest), checkboxDisabledOptions)}
-								rows={1}
-								actions={
-									<Switch
-										arial-label={__('Show option label', 'eightshift-forms')}
-										checked={!checkboxHideLabelText}
-										onChange={(value) => setAttributes({ [getAttrKey('checkboxHideLabelText', attributes, manifest)]: !value })}
-										size='medium'
-									/>
-								}
-							/>
-						</Container>
+				<Panel>
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<Input.TextArea
+							icon={tag}
+							label={__('Label', 'eightshift-forms')}
+						value={checkboxHideLabelText ? null : checkboxLabel}
+							onChange={(value) => setAttributes({ [getAttrKey('checkboxLabel', attributes, manifest)]: value })}
+							disabled={checkboxHideLabelText || isOptionDisabled(getAttrKey('checkboxLabel', attributes, manifest), checkboxDisabledOptions)}
+							rows={1}
+							actions={
+								<Switch
+									arial-label={__('Show option label', 'eightshift-forms')}
+									checked={!checkboxHideLabelText}
+									onChange={(value) => setAttributes({ [getAttrKey('checkboxHideLabelText', attributes, manifest)]: !value })}
+									size='medium'
+								/>
+							}
+						/>
 
-						<Container
+						<ControlGroup.Item
 							hidden={!checkboxHideLabelText && checkboxLabel?.length > 0}
 							className='es-uic-theme-orange'
-							elevated
 							centered
-							accent
+							variant='primary'
 						>
 							<RichLabel
 								label={checkboxLabel === '' ? __('Label should not be empty', 'eightshift-forms') : __('Options should have labels for accessibility', 'eightshift-forms')}
 								icon={a11yWarning}
 							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						</ControlGroup.Item>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<BaseControl
 						icon={iconGeneric}
 						label={__('Field icon', 'eightshift-forms')}
@@ -151,11 +141,11 @@ export const CheckboxOptions = (attributes) => {
 							imageUrl={checkboxIcon}
 						/>
 					</BaseControl>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
 							conditionalTagsBlockName: checkboxValue,
@@ -163,18 +153,16 @@ export const CheckboxOptions = (attributes) => {
 						})}
 					/>
 
-					<ContainerGroup label={__('Tracking', 'eightshift-forms')}>
-						<Container>
-							<InputField
-								icon={googleTagManager}
-								label={__('GTM tracking code', 'eightshift-forms')}
-								value={checkboxTracking}
-								onChange={(value) => setAttributes({ [getAttrKey('checkboxTracking', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('checkboxTracking', attributes, manifest), checkboxDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+					<ControlGroup.Section label={__('Tracking', 'eightshift-forms')}>
+						<Input.Text
+							icon={googleTagManager}
+							label={__('GTM tracking code', 'eightshift-forms')}
+							value={checkboxTracking}
+							onChange={(value) => setAttributes({ [getAttrKey('checkboxTracking', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('checkboxTracking', attributes, manifest), checkboxDisabledOptions)}
+						/>
+					</ControlGroup.Section>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

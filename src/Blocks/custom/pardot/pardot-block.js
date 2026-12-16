@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { PardotEditor } from './components/pardot-editor';
 import { PardotOptions } from './components/pardot-options';
 
 export const Pardot = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<PardotOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<PardotEditor {...props} />
 		</>
 	);

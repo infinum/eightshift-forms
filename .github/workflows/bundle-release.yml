@@ -30,6 +30,7 @@ jobs:
         uses: infinum/eightshift-deploy-actions-public/.github/actions/setup/theme-or-plugin@main
         with:
           PROJECT_PATH: 'wp-content/plugins/eightshift-forms'
+          BUN_VERSION: '1.4.5'
           WORDPRESS_GH_ACTIONS: ${{ secrets.WORDPRESS_GH_ACTIONS }}
 
       - name: Set cache
@@ -82,6 +83,7 @@ jobs:
         uses: infinum/eightshift-deploy-actions-public/.github/actions/setup/theme-or-plugin@main
         with:
           PROJECT_PATH: 'wp-content/plugins/eightshift-forms'
+          BUN_VERSION: '1.4.5'
           WORDPRESS_GH_ACTIONS: ${{ secrets.WORDPRESS_GH_ACTIONS }}
           BUILD_SOURCEMAPS: true
 

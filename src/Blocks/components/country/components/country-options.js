@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { NumberPicker, ContainerPanel, InputField, Toggle, ContainerGroup, Tab, TabList, Tabs, TabPanel, Container, OptionSelect } from '@eightshift/ui-components';
+import { Input, Panel, Toggle, ControlGroup, Tab, TabList, Tabs, TabPanel, OptionPicker } from '@eightshift/ui-components';
 import { buttonGhost, checks, chevronLeft, chevronRight, codeVariable, design, fieldPlaceholder, googleTagManager, moreH, multiple, none, requiredAlt, search, sliders, tag, titleGeneric } from '@eightshift/ui-components/icons';
 import { FieldOptions, FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibility } from '../../field/components/field-options';
 import { isOptionDisabled, NameField } from '../../utils';
@@ -31,7 +31,7 @@ export const CountryOptions = (attributes) => {
 	const countryValue = checkAttr('countryValue', attributes, manifest);
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -60,7 +60,7 @@ export const CountryOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={countryName}
 						attribute={getAttrKey('countryName', attributes, manifest)}
@@ -71,72 +71,64 @@ export const CountryOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<Container standalone>
-						<InputField
-							icon={titleGeneric}
-							label={__('Initial value', 'eightshift-forms')}
-							value={countryValue}
-							onChange={(value) => setAttributes({ [getAttrKey('countryValue', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('countryValue', attributes, manifest), countryDisabledOptions)}
-							placeholder={__('country code, e.g. "hr"', 'eightshift-forms')}
-							actions={
-								<HelpTooltip>
-									{__('Separate multiple country codes with a comma.', 'eightshift-forms')}
-									<br />
-									<br />
-									{__("If geolocation is enabled, it will be preselected based on the user's location.", 'eightshift-forms')}
-								</HelpTooltip>
-							}
-							monospaceFont
+					<Input.Text
+						icon={titleGeneric}
+						label={__('Initial value', 'eightshift-forms')}
+						value={countryValue}
+						onChange={(value) => setAttributes({ [getAttrKey('countryValue', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('countryValue', attributes, manifest), countryDisabledOptions)}
+						placeholder={__('country code, e.g. "hr"', 'eightshift-forms')}
+						actions={
+							<HelpTooltip>
+								{__('Separate multiple country codes with a comma.', 'eightshift-forms')}
+								<br />
+								<br />
+								{__("If geolocation is enabled, it will be preselected based on the user's location.", 'eightshift-forms')}
+							</HelpTooltip>
+						}
+						monospaceFont
+					/>
+
+					<div className='esf:flex esf:flex-col esf:gap-4'>
+						<Toggle
+							icon={multiple}
+							label={__('Select multiple items', 'eightshift-forms')}
+							checked={countryIsMultiple}
+							onChange={(value) => {
+								setAttributes({ [getAttrKey('countryIsMultiple', attributes, manifest)]: value });
+							}}
+							disabled={isOptionDisabled(getAttrKey('countryIsMultiple', attributes, manifest), countryDisabledOptions)}
 						/>
-					</Container>
 
-					<ContainerGroup>
-						<Container>
-							<Toggle
-								icon={multiple}
-								label={__('Select multiple items', 'eightshift-forms')}
-								checked={countryIsMultiple}
-								onChange={(value) => {
-									setAttributes({ [getAttrKey('countryIsMultiple', attributes, manifest)]: value });
-								}}
-								disabled={isOptionDisabled(getAttrKey('countryIsMultiple', attributes, manifest), countryDisabledOptions)}
-							/>
-						</Container>
+						<Toggle
+							icon={search}
+							label={__('Allow searching options', 'eightshift-forms')}
+							checked={countryUseSearch}
+							onChange={(value) => setAttributes({ [getAttrKey('countryUseSearch', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('countryUseSearch', attributes, manifest), countryDisabledOptions)}
+						/>
+					</div>
 
-						<Container>
-							<Toggle
-								icon={search}
-								label={__('Allow searching options', 'eightshift-forms')}
-								checked={countryUseSearch}
-								onChange={(value) => setAttributes({ [getAttrKey('countryUseSearch', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('countryUseSearch', attributes, manifest), countryDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-
-					<ContainerGroup>
+					<div className='esf:flex esf:flex-col esf:gap-4'>
 						<FieldOptionsVisibility
 							{...props('field', attributes, {
 								fieldDisabledOptions: countryDisabledOptions,
 							})}
 						/>
 
-						<Container>
-							<Toggle
-								icon={none}
-								label={__('Disabled', 'eightshift-forms')}
-								checked={countryIsDisabled}
-								onChange={(value) => setAttributes({ [getAttrKey('countryIsDisabled', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('countryIsDisabled', attributes, manifest), countryDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						<Toggle
+							icon={none}
+							label={__('Disabled', 'eightshift-forms')}
+							checked={countryIsDisabled}
+							onChange={(value) => setAttributes({ [getAttrKey('countryIsDisabled', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('countryIsDisabled', attributes, manifest), countryDisabledOptions)}
+						/>
+					</div>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptions
 						{...props('field', attributes, {
 							fieldDisabledOptions: countryDisabledOptions,
@@ -147,16 +139,14 @@ export const CountryOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<InputField
-										actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
-										icon={fieldPlaceholder}
-										label={__('Placeholder', 'eightshift-forms')}
-										value={countryPlaceholder}
-										onChange={(value) => setAttributes({ [getAttrKey('countryPlaceholder', attributes, manifest)]: value })}
-										disabled={isOptionDisabled(getAttrKey('countryPlaceholder', attributes, manifest), countryDisabledOptions)}
-									/>
-								</Container>
+								<Input.Text
+									actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
+									icon={fieldPlaceholder}
+									label={__('Placeholder', 'eightshift-forms')}
+									value={countryPlaceholder}
+									onChange={(value) => setAttributes({ [getAttrKey('countryPlaceholder', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('countryPlaceholder', attributes, manifest), countryDisabledOptions)}
+								/>
 							);
 						}}
 						additionalControlsInner={(hasLabel) => {
@@ -165,23 +155,21 @@ export const CountryOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<Toggle
-										icon={buttonGhost}
-										label={__('Show as placeholder', 'eightshift-forms')}
-										checked={countryUseLabelAsPlaceholder}
-										onChange={(value) => {
-											if (value) {
-												setAttributes({
-													[getAttrKey('countryPlaceholder', attributes, manifest)]: undefined,
-													[getAttrKey('countryUseLabelAsPlaceholder', attributes, manifest)]: value,
-												});
-											} else {
-												setAttributes({ [getAttrKey('countryUseLabelAsPlaceholder', attributes, manifest)]: value });
-											}
-										}}
-									/>
-								</Container>
+								<Toggle
+									icon={buttonGhost}
+									label={__('Show as placeholder', 'eightshift-forms')}
+									checked={countryUseLabelAsPlaceholder}
+									onChange={(value) => {
+										if (value) {
+											setAttributes({
+												[getAttrKey('countryPlaceholder', attributes, manifest)]: undefined,
+												[getAttrKey('countryUseLabelAsPlaceholder', attributes, manifest)]: value,
+											});
+										} else {
+											setAttributes({ [getAttrKey('countryUseLabelAsPlaceholder', attributes, manifest)]: value });
+										}
+									}}
+								/>
 							);
 						}}
 					/>
@@ -191,34 +179,32 @@ export const CountryOptions = (attributes) => {
 							fieldDisabledOptions: countryDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptionsLayout
 						{...props('field', attributes, {
 							fieldDisabledOptions: countryDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<Container standalone>
-						<Toggle
-							icon={requiredAlt}
-							label={__('Required', 'eightshift-forms')}
-							checked={countryIsRequired}
-							onChange={(value) => setAttributes({ [getAttrKey('countryIsRequired', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('countryIsRequired', attributes, manifest), countryDisabledOptions)}
-						/>
-					</Container>
+				<Panel>
+					<Toggle
+						icon={requiredAlt}
+						label={__('Required', 'eightshift-forms')}
+						checked={countryIsRequired}
+						onChange={(value) => setAttributes({ [getAttrKey('countryIsRequired', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('countryIsRequired', attributes, manifest), countryDisabledOptions)}
+					/>
 
-					<ContainerGroup hidden={!countryIsMultiple}>
-						<Container>
-							<NumberPicker
+					{countryIsMultiple && (
+						<div className='esf:flex esf:flex-col esf:gap-4'>
+							<Input.Number
 								icon={chevronRight}
 								label={__('Min. items', 'eightshift-forms')}
 								value={countryMinCount}
@@ -228,10 +214,8 @@ export const CountryOptions = (attributes) => {
 								disabled={isOptionDisabled(getAttrKey('countryMinCount', attributes, manifest), countryDisabledOptions)}
 								inline
 							/>
-						</Container>
 
-						<Container>
-							<NumberPicker
+							<Input.Number
 								icon={chevronLeft}
 								label={__('Max. items', 'eightshift-forms')}
 								value={countryMaxCount}
@@ -241,47 +225,44 @@ export const CountryOptions = (attributes) => {
 								disabled={isOptionDisabled(getAttrKey('countryMaxCount', attributes, manifest), countryDisabledOptions)}
 								inline
 							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						</div>
+					)}
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<Container standalone>
-						<OptionSelect
-							icon={codeVariable}
-							value={countryValueType}
-							onChange={(value) => setAttributes({ [getAttrKey('countryValueType', attributes, manifest)]: value })}
-							label={__('Output value', 'eightshift-forms')}
-							options={[
-								{
-									value: 'countryCode',
-									label: __('Country code', 'eightshift-forms'),
-									subtitle: __('Lowercase', 'eightshift-forms'),
-									endIcon: <span className='es:font-mono'>hr</span>,
-								},
-								{
-									value: 'countryCodeUppercase',
-									label: __('Country code', 'eightshift-forms'),
-									subtitle: __('Uppercase', 'eightshift-forms'),
-									endIcon: <span className='es:font-mono'>HR</span>,
-								},
-								{
-									value: 'countryName',
-									label: __('Local country name', 'eightshift-forms'),
-									endIcon: <span className='es:font-mono'>{__('Hrvatska', 'eightshift-forms')}</span>,
-								},
-								{
-									value: 'countryUnlocalizedName',
-									label: __('English country name', 'eightshift-forms'),
-									endIcon: <span className='es:font-mono'>Croatia</span>,
-								},
-							]}
-							type='menu'
-							inline
-						/>
-					</Container>
+				<Panel>
+					<OptionPicker.Menu
+						icon={codeVariable}
+						value={countryValueType}
+						onChange={(value) => setAttributes({ [getAttrKey('countryValueType', attributes, manifest)]: value })}
+						label={__('Output value', 'eightshift-forms')}
+						options={[
+							{
+								value: 'countryCode',
+								label: __('Country code', 'eightshift-forms'),
+								subtitle: __('Lowercase', 'eightshift-forms'),
+								endIcon: <span className='esf:font-mono'>hr</span>,
+							},
+							{
+								value: 'countryCodeUppercase',
+								label: __('Country code', 'eightshift-forms'),
+								subtitle: __('Uppercase', 'eightshift-forms'),
+								endIcon: <span className='esf:font-mono'>HR</span>,
+							},
+							{
+								value: 'countryName',
+								label: __('Local country name', 'eightshift-forms'),
+								endIcon: <span className='esf:font-mono'>{__('Hrvatska', 'eightshift-forms')}</span>,
+							},
+							{
+								value: 'countryUnlocalizedName',
+								label: __('English country name', 'eightshift-forms'),
+								endIcon: <span className='esf:font-mono'>Croatia</span>,
+							},
+						]}
+					inline
+					/>
 
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
@@ -290,19 +271,17 @@ export const CountryOptions = (attributes) => {
 						})}
 					/>
 
-					<ContainerGroup label={__('Tracking', 'eighshift-forms')}>
-						<Container>
-							<InputField
-								icon={googleTagManager}
-								label={__('GTM tracking code', 'eightshift-forms')}
-								placeholder={__('Enter GTM tracking code', 'eightshift-forms')}
-								value={countryTracking}
-								onChange={(value) => setAttributes({ [getAttrKey('countryTracking', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('countryTracking', attributes, manifest), countryDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+					<ControlGroup.Section label={__('Tracking', 'eighshift-forms')}>
+						<Input.Text
+							icon={googleTagManager}
+							label={__('GTM tracking code', 'eightshift-forms')}
+							placeholder={__('Enter GTM tracking code', 'eightshift-forms')}
+							value={countryTracking}
+							onChange={(value) => setAttributes({ [getAttrKey('countryTracking', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('countryTracking', attributes, manifest), countryDisabledOptions)}
+						/>
+					</ControlGroup.Section>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

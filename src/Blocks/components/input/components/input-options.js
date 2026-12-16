@@ -3,7 +3,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { getOption, checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { NumberPicker, ContainerPanel, InputField, Toggle, Tabs, TabList, Tab, TabPanel, OptionSelect, Container, ContainerGroup } from '@eightshift/ui-components';
+import { Input, Panel, Toggle, Tabs, TabList, Tab, TabPanel, OptionPicker, ControlGroup } from '@eightshift/ui-components';
 import { buttonGhost, checks, chevronLeft, chevronRight, design, fieldPlaceholder, fieldValue, googleTagManager, moreH, none, positionHEnd, positionHStart, rangeMax, rangeMid, rangeMin, regex, rename, requiredAlt, sliders, step, tag, titleGeneric } from '@eightshift/ui-components/icons';
 import { FieldOptions, FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibility } from '../../field/components/field-options';
 import { isOptionDisabled, NameField } from './../../utils';
@@ -62,7 +62,7 @@ export const InputOptions = (attributes) => {
 	const formatNumber = (number) => Number(Number.isInteger(number) ? number.toString() : number.toFixed(2));
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={sliders}
@@ -91,7 +91,7 @@ export const InputOptions = (attributes) => {
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<NameField
 						value={inputName}
 						attribute={getAttrKey('inputName', attributes, manifest)}
@@ -102,84 +102,74 @@ export const InputOptions = (attributes) => {
 						setIsChanged={setIsNameChanged}
 					/>
 
-					<Container standalone>
-						<OptionSelect
-							icon={rename}
-							label={__('Type', 'eightshift-forms')}
-							value={inputType}
-							options={getOption('inputType', attributes, manifest)}
-							disabled={isOptionDisabled(getAttrKey('inputType', attributes, manifest), inputDisabledOptions)}
-							onChange={(value) => {
-								setAttributes({ [getAttrKey('inputType', attributes, manifest)]: value });
+					<OptionPicker.Menu
+						icon={rename}
+						label={__('Type', 'eightshift-forms')}
+						value={inputType}
+						options={getOption('inputType', attributes, manifest)}
+						disabled={isOptionDisabled(getAttrKey('inputType', attributes, manifest), inputDisabledOptions)}
+						onChange={(value) => {
+							setAttributes({ [getAttrKey('inputType', attributes, manifest)]: value });
 
-								setAttributes({ [getAttrKey('inputIsEmail', attributes, manifest)]: false });
-								setAttributes({ [getAttrKey('inputIsNumber', attributes, manifest)]: false });
-								setAttributes({ [getAttrKey('inputIsUrl', attributes, manifest)]: false });
+							setAttributes({ [getAttrKey('inputIsEmail', attributes, manifest)]: false });
+							setAttributes({ [getAttrKey('inputIsNumber', attributes, manifest)]: false });
+							setAttributes({ [getAttrKey('inputIsUrl', attributes, manifest)]: false });
 
-								if (value === 'email') {
-									setAttributes({ [getAttrKey('inputIsEmail', attributes, manifest)]: true });
-								}
+							if (value === 'email') {
+								setAttributes({ [getAttrKey('inputIsEmail', attributes, manifest)]: true });
+							}
 
-								if (value === 'number' || value === 'range') {
-									setAttributes({ [getAttrKey('inputIsNumber', attributes, manifest)]: true });
-								}
+							if (value === 'number' || value === 'range') {
+								setAttributes({ [getAttrKey('inputIsNumber', attributes, manifest)]: true });
+							}
 
-								if (value === 'url') {
-									setAttributes({ [getAttrKey('inputIsUrl', attributes, manifest)]: true });
-								}
+							if (value === 'url') {
+								setAttributes({ [getAttrKey('inputIsUrl', attributes, manifest)]: true });
+							}
 
-								setAttributes({ [getAttrKey('inputRangeUseCustomField', attributes, manifest)]: undefined });
-							}}
-							type='menu'
-							inline
-						/>
-					</Container>
+							setAttributes({ [getAttrKey('inputRangeUseCustomField', attributes, manifest)]: undefined });
+						}}
+					inline
+					/>
 
-					<Container standalone>
-						<InputField
-							icon={titleGeneric}
-							label={__('Initial value', 'eightshift-forms')}
-							value={inputValue}
-							onChange={(value) => setAttributes({ [getAttrKey('inputValue', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('inputValue', attributes, manifest), inputDisabledOptions)}
-							inline
-						/>
-					</Container>
+					<Input.Text
+						icon={titleGeneric}
+						label={__('Initial value', 'eightshift-forms')}
+						value={inputValue}
+						onChange={(value) => setAttributes({ [getAttrKey('inputValue', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('inputValue', attributes, manifest), inputDisabledOptions)}
+						inline
+					/>
 
-					<ContainerGroup>
+					<div className='esf:flex esf:flex-col esf:gap-4'>
 						<FieldOptionsVisibility
 							{...props('field', attributes, {
 								fieldDisabledOptions: inputDisabledOptions,
 							})}
 						/>
 
-						<Container>
-							<Toggle
-								icon={none}
-								label={__('Disabled', 'eightshift-forms')}
-								checked={inputIsDisabled}
-								onChange={(value) => setAttributes({ [getAttrKey('inputIsDisabled', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputIsDisabled', attributes, manifest), inputDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
+						<Toggle
+							icon={none}
+							label={__('Disabled', 'eightshift-forms')}
+							checked={inputIsDisabled}
+							onChange={(value) => setAttributes({ [getAttrKey('inputIsDisabled', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('inputIsDisabled', attributes, manifest), inputDisabledOptions)}
+						/>
+					</div>
 
-					<Container
-						hidden={inputType !== 'range'}
-						standalone
-					>
+					{inputType === 'range' && (
 						<Toggle
 							icon={fieldValue}
 							label={__('Value input field', 'eightshift-forms')}
 							checked={inputRangeUseCustomField}
 							onChange={(value) => setAttributes({ [getAttrKey('inputRangeUseCustomField', attributes, manifest)]: value })}
 						/>
-					</Container>
-				</ContainerPanel>
+					)}
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptions
 						{...props('field', attributes, {
 							fieldDisabledOptions: inputDisabledOptions,
@@ -190,16 +180,14 @@ export const InputOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<InputField
-										actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
-										icon={fieldPlaceholder}
-										label={__('Placeholder', 'eightshift-forms')}
-										value={inputPlaceholder}
-										onChange={(value) => setAttributes({ [getAttrKey('inputPlaceholder', attributes, manifest)]: value })}
-										disabled={isOptionDisabled(getAttrKey('inputPlaceholder', attributes, manifest), inputDisabledOptions)}
-									/>
-								</Container>
+								<Input.Text
+									actions={<HelpTooltip>{__('Shown when the field is empty', 'eightshift-forms')}</HelpTooltip>}
+									icon={fieldPlaceholder}
+									label={__('Placeholder', 'eightshift-forms')}
+									value={inputPlaceholder}
+									onChange={(value) => setAttributes({ [getAttrKey('inputPlaceholder', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('inputPlaceholder', attributes, manifest), inputDisabledOptions)}
+								/>
 							);
 						}}
 						additionalControlsInner={(hasLabel) => {
@@ -208,23 +196,21 @@ export const InputOptions = (attributes) => {
 							}
 
 							return (
-								<Container>
-									<Toggle
-										icon={buttonGhost}
-										label={__('Show as placeholder', 'eightshift-forms')}
-										checked={inputUseLabelAsPlaceholder}
-										onChange={(value) => {
-											if (value) {
-												setAttributes({
-													[getAttrKey('inputPlaceholder', attributes, manifest)]: undefined,
-													[getAttrKey('inputUseLabelAsPlaceholder', attributes, manifest)]: value,
-												});
-											} else {
-												setAttributes({ [getAttrKey('inputUseLabelAsPlaceholder', attributes, manifest)]: value });
-											}
-										}}
-									/>
-								</Container>
+								<Toggle
+									icon={buttonGhost}
+									label={__('Show as placeholder', 'eightshift-forms')}
+									checked={inputUseLabelAsPlaceholder}
+									onChange={(value) => {
+										if (value) {
+											setAttributes({
+												[getAttrKey('inputPlaceholder', attributes, manifest)]: undefined,
+												[getAttrKey('inputUseLabelAsPlaceholder', attributes, manifest)]: value,
+											});
+										} else {
+											setAttributes({ [getAttrKey('inputUseLabelAsPlaceholder', attributes, manifest)]: value });
+										}
+									}}
+								/>
 							);
 						}}
 					/>
@@ -234,22 +220,21 @@ export const InputOptions = (attributes) => {
 							fieldDisabledOptions: inputDisabledOptions,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FieldOptionsLayout
 						{...props('field', attributes, {
 							fieldDisabledOptions: inputDisabledOptions,
 						})}
 					/>
 
-					<ContainerGroup
-						hidden={inputType !== 'range'}
-						label={__('Show', 'eightshift-forms')}
-					>
-						<Container>
+					{!(inputType !== 'range') && (
+						<ControlGroup.Section
+							label={__('Show', 'eightshift-forms')}
+						>
 							<Toggle
 								icon={rangeMin}
 								label={__('Lower range bound', 'eightshift-forms')}
@@ -264,33 +249,33 @@ export const InputOptions = (attributes) => {
 								}}
 								disabled={isOptionDisabled(getAttrKey('inputRangeShowMin', attributes, manifest), inputDisabledOptions)}
 							/>
-						</Container>
 
-						<Container hidden={!inputRangeShowMin}>
-							<InputField
-								icon={positionHStart}
-								label={__('Prefix', 'eightshift-forms')}
-								value={inputRangeShowMinPrefix}
-								onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMinPrefix', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputRangeShowMinPrefix', attributes, manifest), inputDisabledOptions)}
-								inline
-							/>
-						</Container>
+							{inputRangeShowMin && (
+								<Input.Text
+									icon={positionHStart}
+									label={__('Prefix', 'eightshift-forms')}
+									value={inputRangeShowMinPrefix}
+									onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMinPrefix', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('inputRangeShowMinPrefix', attributes, manifest), inputDisabledOptions)}
+									inline
+								/>
+							)}
 
-						<Container hidden={!inputRangeShowMin}>
-							<InputField
-								icon={positionHEnd}
-								label={__('Suffix', 'eightshift-forms')}
-								value={inputRangeShowMinSuffix}
-								onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMinSuffix', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputRangeShowMinSuffix', attributes, manifest), inputDisabledOptions)}
-								inline
-							/>
-						</Container>
-					</ContainerGroup>
+							{inputRangeShowMin && (
+								<Input.Text
+									icon={positionHEnd}
+									label={__('Suffix', 'eightshift-forms')}
+									value={inputRangeShowMinSuffix}
+									onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMinSuffix', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('inputRangeShowMinSuffix', attributes, manifest), inputDisabledOptions)}
+									inline
+								/>
+							)}
+						</ControlGroup.Section>
+					)}
 
-					<ContainerGroup hidden={inputType !== 'range'}>
-						<Container>
+					{!(inputType !== 'range') && (
+						<div className='esf:flex esf:flex-col esf:gap-4'>
 							<Toggle
 								icon={rangeMid}
 								label={__('Current value', 'eightshift-forms')}
@@ -309,33 +294,33 @@ export const InputOptions = (attributes) => {
 								}}
 								disabled={isOptionDisabled(getAttrKey('inputRangeShowCurrent', attributes, manifest), inputDisabledOptions)}
 							/>
-						</Container>
 
-						<Container hidden={!inputRangeShowCurrent}>
-							<InputField
-								icon={positionHStart}
-								label={__('Prefix', 'eightshift-forms')}
-								value={inputRangeShowCurrentPrefix}
-								onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowCurrentPrefix', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputRangeShowCurrentPrefix', attributes, manifest), inputDisabledOptions)}
-								inline
-							/>
-						</Container>
+							{inputRangeShowCurrent && (
+								<Input.Text
+									icon={positionHStart}
+									label={__('Prefix', 'eightshift-forms')}
+									value={inputRangeShowCurrentPrefix}
+									onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowCurrentPrefix', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('inputRangeShowCurrentPrefix', attributes, manifest), inputDisabledOptions)}
+									inline
+								/>
+							)}
 
-						<Container hidden={!inputRangeShowCurrent}>
-							<InputField
-								icon={positionHEnd}
-								label={__('Suffix', 'eightshift-forms')}
-								value={inputRangeShowCurrentSuffix}
-								onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowCurrentSuffix', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputRangeShowCurrentSuffix', attributes, manifest), inputDisabledOptions)}
-								inline
-							/>
-						</Container>
-					</ContainerGroup>
+							{inputRangeShowCurrent && (
+								<Input.Text
+									icon={positionHEnd}
+									label={__('Suffix', 'eightshift-forms')}
+									value={inputRangeShowCurrentSuffix}
+									onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowCurrentSuffix', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('inputRangeShowCurrentSuffix', attributes, manifest), inputDisabledOptions)}
+									inline
+								/>
+							)}
+						</div>
+					)}
 
-					<ContainerGroup hidden={inputType !== 'range'}>
-						<Container>
+					{!(inputType !== 'range') && (
+						<div className='esf:flex esf:flex-col esf:gap-4'>
 							<Toggle
 								icon={rangeMax}
 								label={__('Upper range bound', 'eightshift-forms')}
@@ -350,64 +335,58 @@ export const InputOptions = (attributes) => {
 								}}
 								disabled={isOptionDisabled(getAttrKey('inputRangeShowMax', attributes, manifest), inputDisabledOptions)}
 							/>
-						</Container>
 
-						<Container hidden={!inputRangeShowMax}>
-							<InputField
-								icon={positionHStart}
-								label={__('Prefix', 'eightshift-forms')}
-								value={inputRangeShowMaxPrefix}
-								onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMaxPrefix', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputRangeShowMaxPrefix', attributes, manifest), inputDisabledOptions)}
-								inline
-							/>
-						</Container>
+							{inputRangeShowMax && (
+								<Input.Text
+									icon={positionHStart}
+									label={__('Prefix', 'eightshift-forms')}
+									value={inputRangeShowMaxPrefix}
+									onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMaxPrefix', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('inputRangeShowMaxPrefix', attributes, manifest), inputDisabledOptions)}
+									inline
+								/>
+							)}
 
-						<Container hidden={!inputRangeShowMax}>
-							<InputField
-								icon={positionHEnd}
-								label={__('Suffix', 'eightshift-forms')}
-								value={inputRangeShowMaxSuffix}
-								onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMaxSuffix', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputRangeShowMaxSuffix', attributes, manifest), inputDisabledOptions)}
-								inline
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+							{inputRangeShowMax && (
+								<Input.Text
+									icon={positionHEnd}
+									label={__('Suffix', 'eightshift-forms')}
+									value={inputRangeShowMaxSuffix}
+									onChange={(value) => setAttributes({ [getAttrKey('inputRangeShowMaxSuffix', attributes, manifest)]: value })}
+									disabled={isOptionDisabled(getAttrKey('inputRangeShowMaxSuffix', attributes, manifest), inputDisabledOptions)}
+									inline
+								/>
+							)}
+						</div>
+					)}
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
-					<Container standalone>
-						<Toggle
-							icon={requiredAlt}
-							label={__('Required', 'eightshift-forms')}
-							checked={inputIsRequired}
-							onChange={(value) => setAttributes({ [getAttrKey('inputIsRequired', attributes, manifest)]: value })}
-							disabled={isOptionDisabled(getAttrKey('inputIsRequired', attributes, manifest), inputDisabledOptions)}
-						/>
-					</Container>
+				<Panel>
+					<Toggle
+						icon={requiredAlt}
+						label={__('Required', 'eightshift-forms')}
+						checked={inputIsRequired}
+						onChange={(value) => setAttributes({ [getAttrKey('inputIsRequired', attributes, manifest)]: value })}
+						disabled={isOptionDisabled(getAttrKey('inputIsRequired', attributes, manifest), inputDisabledOptions)}
+					/>
 
-					<Container
-						hidden={!(inputIsUrl || inputIsEmail)}
-						standalone
-					>
-						<OptionSelect
+					{(inputIsUrl || inputIsEmail) && (
+						<OptionPicker.Menu
 							icon={regex}
 							label={__('Match pattern', 'eightshift-forms')}
 							options={inputValidationPatternOptions}
 							value={inputValidationPattern}
 							onChange={(value) => setAttributes({ [getAttrKey('inputValidationPattern', attributes, manifest)]: value })}
 							disabled={isOptionDisabled(getAttrKey('inputValidationPattern', attributes, manifest), inputDisabledOptions)}
-							type='menu'
 							inline
 						/>
-					</Container>
+					)}
 
-					<ContainerGroup hidden={['number', 'range'].includes(inputType)}>
-						<Container>
-							<NumberPicker
+					{!(['number', 'range'].includes(inputType)) && (
+						<div className='esf:flex esf:flex-col esf:gap-4'>
+							<Input.Number
 								icon={chevronRight}
 								label={__('Min. length', 'eightshift-forms')}
 								value={inputMinLength}
@@ -419,10 +398,8 @@ export const InputOptions = (attributes) => {
 								placeholder='–'
 								inline
 							/>
-						</Container>
 
-						<Container>
-							<NumberPicker
+							<Input.Number
 								icon={chevronLeft}
 								label={__('Max. length', 'eightshift-forms')}
 								value={inputMaxLength}
@@ -434,12 +411,12 @@ export const InputOptions = (attributes) => {
 								placeholder='–'
 								inline
 							/>
-						</Container>
-					</ContainerGroup>
+						</div>
+					)}
 
-					<ContainerGroup hidden={inputType !== 'number' && inputType !== 'range'}>
-						<Container>
-							<NumberPicker
+					{!(inputType !== 'number' && inputType !== 'range') && (
+						<div className='esf:flex esf:flex-col esf:gap-4'>
+							<Input.Number
 								icon={chevronRight}
 								label={__('Min. value', 'eightshift-forms')}
 								value={inputMin}
@@ -450,10 +427,8 @@ export const InputOptions = (attributes) => {
 								disabled={isOptionDisabled(getAttrKey('inputMin', attributes, manifest), inputDisabledOptions)}
 								inline
 							/>
-						</Container>
 
-						<Container>
-							<NumberPicker
+							<Input.Number
 								icon={chevronLeft}
 								label={__('Max. value', 'eightshift-forms')}
 								value={inputMax}
@@ -464,10 +439,8 @@ export const InputOptions = (attributes) => {
 								disabled={isOptionDisabled(getAttrKey('inputMax', attributes, manifest), inputDisabledOptions)}
 								inline
 							/>
-						</Container>
 
-						<Container>
-							<NumberPicker
+							<Input.Number
 								icon={step}
 								label={__('Step', 'eightshift-forms')}
 								value={inputStep}
@@ -478,13 +451,13 @@ export const InputOptions = (attributes) => {
 								disabled={isOptionDisabled(getAttrKey('inputStep', attributes, manifest), inputDisabledOptions)}
 								inline
 							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+						</div>
+					)}
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<ConditionalTagsOptions
 						{...props('conditionalTags', attributes, {
 							conditionalTagsBlockName: inputName,
@@ -492,18 +465,16 @@ export const InputOptions = (attributes) => {
 						})}
 					/>
 
-					<ContainerGroup label={__('Tracking', 'eightshift-forms')}>
-						<Container>
-							<InputField
-								icon={googleTagManager}
-								label={__('GTM tracking code', 'eightshift-forms')}
-								value={inputTracking}
-								onChange={(value) => setAttributes({ [getAttrKey('inputTracking', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('inputTracking', attributes, manifest), inputDisabledOptions)}
-							/>
-						</Container>
-					</ContainerGroup>
-				</ContainerPanel>
+					<ControlGroup.Section label={__('Tracking', 'eightshift-forms')}>
+						<Input.Text
+							icon={googleTagManager}
+							label={__('GTM tracking code', 'eightshift-forms')}
+							value={inputTracking}
+							onChange={(value) => setAttributes({ [getAttrKey('inputTracking', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('inputTracking', attributes, manifest), inputDisabledOptions)}
+						/>
+					</ControlGroup.Section>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

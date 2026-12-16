@@ -29,12 +29,86 @@ use EightshiftForms\Rest\Routes\General\FilesUploadRoute;
 use EightshiftForms\Rest\Routes\General\GeolocationDetectionRoute;
 use EightshiftForms\Rest\Routes\General\ValidateStepRoute;
 use EightshiftForms\Rest\Routes\Settings\CronRunRoute;
+use EightshiftFormsVendor\EightshiftLibs\Helpers\Helpers;
+use Override;
 
 /**
  * Trait SharedEnqueue
  */
 trait SharedEnqueue
 {
+	/**
+	 * Resolve manifest entries against the same plugin URL Libs uses for metadata.
+	 *
+	 * @param string $key Asset manifest key.
+	 */
+	#[Override]
+	public function setAssetsItem(string $key): string
+	{
+		$key = match ($key) {
+			'applicationBlocksFrontend.js' => 'applicationBlocksFrontend.loader.js',
+			'applicationAdmin.js' => 'applicationAdmin.loader.js',
+			default => $key,
+		};
+		$url = parent::setAssetsItem($key);
+		$prefix = '/wp-content/plugins/eightshift-forms/public/';
+		if (!\str_starts_with($url, $prefix)) {
+			return $url;
+		}
+
+		return \plugins_url('public/' . \substr($url, \strlen($prefix)), Helpers::getProjectPaths() . '/index.php');
+	}
+
+	/**
+	 * Load optional UI fonts on Forms admin and editor surfaces only.
+	 */
+	#[Override]
+	protected function enqueueSharedFonts(): void
+	{
+		if (!\is_admin() || !\apply_filters('es_forms_styles_load_ui_fonts', true)) {
+			return;
+		}
+
+		parent::enqueueSharedFonts();
+	}
+
+	/**
+	 * Set the preferred families without bundling or downloading another stylesheet.
+	 *
+	 * @param string $handle Forms stylesheet handle for this surface.
+	 * @param bool $scoped Limit preferences to Forms controls.
+	 */
+	protected function addUiFontPreferences(string $handle, bool $scoped = false): void
+	{
+		if (!\apply_filters('es_forms_styles_load_ui_fonts', true) || !\wp_style_is($handle, 'enqueued')) {
+			return;
+		}
+
+		$preferences = ($scoped ? '.esf-ui-scope,[data-type^="eightshift-forms/"]' : ':root') . '{--es-uic-sans-family:"Allo";--es-uic-mono-family:"DM Mono"}';
+		if (!\in_array($preferences, \wp_styles()->get_data($handle, 'after') ?: [], true)) {
+			\wp_add_inline_style($handle, $preferences);
+		}
+	}
+
+	/**
+	 * Use a compatible UI stylesheet already enqueued for this document, or register the Forms fallback.
+	 *
+	 * @param string $surface Editor or admin.
+	 */
+	protected function getUiComponentsStyleHandle(string $surface): string
+	{
+		$filter = "es_forms_styles_{$surface}_ui_components_handle";
+		$provider = \apply_filters($filter, '');
+		if (\is_string($provider) && $provider !== '' && \wp_style_is($provider, 'enqueued')) {
+			return $provider;
+		}
+
+		$handle = "{$this->getAssetsPrefix()}-ui-components-{$surface}";
+		\wp_register_style($handle, $this->setAssetsItem("ui-components-{$surface}.css"), [], $this->getAssetsVersion());
+
+		return $handle;
+	}
+
 	/**
 	 * Get enqueue shared inline variables.
 	 *
@@ -102,6 +176,7 @@ trait SharedEnqueue
 		}
 
 		return [
+			'assetsBaseUrl' => \trailingslashit(\plugins_url('public', Helpers::getProjectPaths() . '/index.php')),
 			'restRoutes' => \array_merge(
 				$outputPublic,
 				$outputPrivate,

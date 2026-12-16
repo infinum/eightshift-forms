@@ -3,7 +3,7 @@ import { googleTagManager, none, sliders, tag, design, moreH } from '@eightshift
 import { checkAttr, getAttrKey, props } from '@eightshift/frontend-libs-tailwind/scripts';
 import { FieldOptionsMore, FieldOptionsLayout, FieldOptionsVisibility } from '../../field/components/field-options';
 import { isOptionDisabled } from './../../utils';
-import { ContainerPanel, InputField, Toggle, Tab, TabList, Tabs, TabPanel, Container, ContainerGroup } from '@eightshift/ui-components';
+import { Panel, Input, Toggle, Tab, TabList, Tabs, TabPanel, ControlGroup } from '@eightshift/ui-components';
 import manifest from '../manifest.json';
 
 export const SubmitOptions = (attributes) => {
@@ -16,7 +16,7 @@ export const SubmitOptions = (attributes) => {
 
 	return (
 		<>
-			<Tabs>
+			<Tabs align='center'>
 				<TabList>
 					<Tab
 						icon={sliders}
@@ -40,72 +40,66 @@ export const SubmitOptions = (attributes) => {
 				</TabList>
 
 				<TabPanel>
-					<ContainerPanel>
-						<ContainerGroup>
+					<Panel>
+						<div className='esf:flex esf:flex-col esf:gap-4'>
 							<FieldOptionsVisibility
 								{...props('field', attributes, {
 									fieldDisabledOptions: submitDisabledOptions,
 								})}
 							/>
 
-							<Container>
-								<Toggle
-									icon={none}
-									label={__('Disabled', 'eightshift-forms')}
-									checked={submitIsDisabled}
-									onChange={(value) => setAttributes({ [getAttrKey('submitIsDisabled', attributes, manifest)]: value })}
-									disabled={isOptionDisabled(getAttrKey('submitIsDisabled', attributes, manifest), submitDisabledOptions)}
-								/>
-							</Container>
-						</ContainerGroup>
-					</ContainerPanel>
+							<Toggle
+								icon={none}
+								label={__('Disabled', 'eightshift-forms')}
+								checked={submitIsDisabled}
+								onChange={(value) => setAttributes({ [getAttrKey('submitIsDisabled', attributes, manifest)]: value })}
+								disabled={isOptionDisabled(getAttrKey('submitIsDisabled', attributes, manifest), submitDisabledOptions)}
+							/>
+						</div>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
-						<Container standalone>
-							<InputField
-								icon={tag}
-								label={__('Label', 'eightshift-forms')}
-								value={submitValue}
-								onChange={(value) => setAttributes({ [getAttrKey('submitValue', attributes, manifest)]: value })}
-								disabled={isOptionDisabled(getAttrKey('submitValue', attributes, manifest), submitDisabledOptions)}
-							/>
-						</Container>
+					<Panel>
+						<Input.Text
+							icon={tag}
+							label={__('Label', 'eightshift-forms')}
+							value={submitValue}
+							onChange={(value) => setAttributes({ [getAttrKey('submitValue', attributes, manifest)]: value })}
+							disabled={isOptionDisabled(getAttrKey('submitValue', attributes, manifest), submitDisabledOptions)}
+						/>
 
 						<FieldOptionsMore
 							{...props('field', attributes, {
 								fieldDisabledOptions: submitDisabledOptions,
 							})}
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<FieldOptionsLayout
 							{...props('field', attributes, {
 								fieldDisabledOptions: submitDisabledOptions,
 							})}
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
-						<ContainerGroup label={__('Tracking', 'eightshift-forms')}>
-							<Container>
-								<InputField
-									icon={googleTagManager}
-									label={__('GTM tracking code', 'eightshift-forms')}
-									value={submitTracking}
-									onChange={(value) => setAttributes({ [getAttrKey('submitTracking', attributes, manifest)]: value })}
-									disabled={isOptionDisabled(getAttrKey('submitTracking', attributes, manifest), submitDisabledOptions)}
-									monospaceFont
-								/>
-							</Container>
-						</ContainerGroup>
-					</ContainerPanel>
+					<Panel>
+						<ControlGroup.Section label={__('Tracking', 'eightshift-forms')}>
+							<Input.Text
+								icon={googleTagManager}
+								label={__('GTM tracking code', 'eightshift-forms')}
+								value={submitTracking}
+								onChange={(value) => setAttributes({ [getAttrKey('submitTracking', attributes, manifest)]: value })}
+								disabled={isOptionDisabled(getAttrKey('submitTracking', attributes, manifest), submitDisabledOptions)}
+								monospaceFont
+							/>
+						</ControlGroup.Section>
+					</Panel>
 				</TabPanel>
 			</Tabs>
 		</>

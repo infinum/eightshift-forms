@@ -60,6 +60,27 @@ class EnqueueAdmin extends AbstractEnqueueAdmin
 	}
 
 	/**
+	 * Enqueue Forms admin styles and the optional font preferences.
+	 */
+	#[Override]
+	public function enqueueAdminStyles(): void
+	{
+		parent::enqueueAdminStyles();
+		$this->addUiFontPreferences($this->getAdminStyleHandle());
+	}
+
+	/**
+	 * Get the admin UI stylesheet dependency.
+	 *
+	 * @return string[]
+	 */
+	#[Override]
+	protected function getAdminStyleDependencies(): array
+	{
+		return [$this->getUiComponentsStyleHandle('admin')];
+	}
+
+	/**
 	 * Enqueue scripts from AbstractEnqueueBlocks, extended to expose additional data. Only admin.
 	 */
 	#[Override]

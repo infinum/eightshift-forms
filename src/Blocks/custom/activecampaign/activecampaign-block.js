@@ -1,4 +1,4 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { ActivecampaignEditor } from './components/activecampaign-editor';
 import { ActivecampaignOptions } from './components/activecampaign-options';
 
@@ -7,13 +7,13 @@ export const Activecampaign = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<ActivecampaignOptions
 					{...props}
 					clientId={props.clientId}
 					itemIdKey={itemIdKey}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<ActivecampaignEditor
 				{...props}
 				itemIdKey={itemIdKey}

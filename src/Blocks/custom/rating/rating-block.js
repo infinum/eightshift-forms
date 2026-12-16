@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { RatingEditor } from './components/rating-editor';
 import { RatingOptions } from './components/rating-options';
 
 export const Rating = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<RatingOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<RatingEditor {...props} />
 		</>
 	);

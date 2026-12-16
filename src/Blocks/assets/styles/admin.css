@@ -1,8 +1,5 @@
 /* stylelint-disable selector-max-specificity, no-invalid-position-at-import-rule */
 
-/* Eightshift UI components */
-@import '@eightshift/ui-components/dist/assets/style-admin.css';
-
 /* ES Forms styles */
 @import '../../../../tailwind.css';
 
@@ -10,6 +7,11 @@ body,
 body :is(#wpwrap) {
 	@import 'tailwindcss/theme.css' prefix(esf);
 	@import 'tailwindcss/utilities.css' prefix(esf);
+}
+
+body.toplevel_page_es-forms,
+.toplevel_page_es-forms #wpwrap {
+	@apply esf:bg-white;
 }
 
 /* Admin settings page layout fixes */

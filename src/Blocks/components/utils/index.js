@@ -7,7 +7,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { createBlock, createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
 import { codeVariable, conditionalVisibility, edit, hide, layoutAlt, lightBulb, loader, magic, none, options, readOnly, requiredAlt, tagAlt, warning, warningFill, wrench } from '@eightshift/ui-components/icons';
 import { lockPostEditing, unlockPostEditing, getUnique } from '@eightshift/frontend-libs-tailwind/scripts';
-import { RichLabel, Button, InputField, Container, ContainerGroup, DecorativeTooltip } from '@eightshift/ui-components';
+import { RichLabel, Button, DecorativeTooltip, ControlGroup, Input } from '@eightshift/ui-components';
 import { camelCase, clsx, upperFirst } from '@eightshift/ui-components/utilities';
 import { FORMS_STORE_NAME } from './../../assets/scripts/store';
 import { getRestUrl, getRestUrlByType } from '../form/assets/state-init';
@@ -414,60 +414,55 @@ export const NameField = ({ value, attribute, help = '', disabledOptions = [], l
 	}
 
 	return (
-		<ContainerGroup>
-			<Container>
-				<InputField
-					icon={icon}
-					label={label}
-					placeholder={!value && !isOptional && __('Required', 'eightshift-forms')}
-					actions={
-						<>
-							{!value && !isDisabled && type !== 'resultOutputItem' && (
-								<Button
-									onClick={() => {
-										setIsChanged(false);
+		<div className='esf:flex esf:flex-col esf:gap-4'>
+			<Input.Text
+				icon={icon}
+				label={label}
+				placeholder={!value && !isOptional && __('Required', 'eightshift-forms')}
+				actions={
+					<>
+						{!value && !isDisabled && type !== 'resultOutputItem' && (
+							<Button
+								onClick={() => {
+									setIsChanged(false);
 
-										const valueName = type === 'resultOutputItem' ? globalSettings.enums.successRedirectUrlKeys.variation : `${type}-${getUnique()}`;
-										setAttributes({ [attribute]: valueName });
-									}}
-									icon={magic}
-									size='small'
-									type='selectedGhost'
-									className='esf:h-24!'
-								>
-									{type === 'resultOutputItem' ? __('Set', 'eightshift-forms') : __('Generate', 'eightshift-forms')}
-								</Button>
-							)}
+									const valueName = type === 'resultOutputItem' ? globalSettings.enums.successRedirectUrlKeys.variation : `${type}-${getUnique()}`;
+									setAttributes({ [attribute]: valueName });
+								}}
+								icon={magic}
+								type='primary'
+								className='esf:h-24!'
+							>
+								{type === 'resultOutputItem' ? __('Set', 'eightshift-forms') : __('Generate', 'eightshift-forms')}
+							</Button>
+						)}
 
-							<HelpTooltip hidden={!value && !isDisabled}>
-								{helpText}
+						<HelpTooltip hidden={!value && !isDisabled}>
+							{helpText}
 
-								{isOptional && type !== 'resultOutputItem' && __('Name field is required only if you are using conditional tags on this field.', 'eightshift-forms')}
-							</HelpTooltip>
-						</>
-					}
-					value={value}
-					onChange={(value) => {
-						setIsChanged(true);
-						setAttributes({ [attribute]: value });
-					}}
-					disabled={isDisabled}
-					monospaceFont={type === 'resultOutputItem'}
-				/>
-			</Container>
+							{isOptional && type !== 'resultOutputItem' && __('Name field is required only if you are using conditional tags on this field.', 'eightshift-forms')}
+						</HelpTooltip>
+					</>
+				}
+				value={value}
+				onChange={(value) => {
+					setIsChanged(true);
+					setAttributes({ [attribute]: value });
+				}}
+				disabled={isDisabled}
+				monospaceFont={type === 'resultOutputItem'}
+			/>
 
-			<Container
+			<ControlGroup.Item variant='primary'
 				hidden={isOptional || value}
 				className='es-uic-theme-orange'
-				elevated
 				centered
-				accent
 			>
 				<RichLabel
 					icon={warning}
 					label={__('Form may not work correctly!', 'eightshift-forms')}
 				/>
-			</Container>
+			</ControlGroup.Item>
 
 			{value && (
 				<NameChangeWarning
@@ -475,7 +470,7 @@ export const NameField = ({ value, attribute, help = '', disabledOptions = [], l
 					type={type}
 				/>
 			)}
-		</ContainerGroup>
+		</div>
 	);
 };
 
@@ -534,17 +529,15 @@ export const NameChangeWarning = ({ isChanged = false, type = 'default' }) => {
 	}
 
 	return (
-		<Container
+		<ControlGroup.Item variant='primary'
 			className='es-uic-theme-blue'
-			elevated
 			centered
-			accent
 		>
 			<RichLabel
 				icon={lightBulb}
 				label={text}
 			/>
-		</Container>
+		</ControlGroup.Item>
 	);
 };
 

@@ -1,14 +1,14 @@
 import { __ } from '@wordpress/i18n';
 import { props } from '@eightshift/frontend-libs-tailwind/scripts';
 import { FieldOptionsExternalBlocks, FieldOptionsLayout } from './../../../components/field/components/field-options';
-import { ContainerPanel, Tab, TabList, TabPanel, Tabs } from '@eightshift/ui-components';
+import { Panel, Tab, TabList, TabPanel, Tabs } from '@eightshift/ui-components';
 import { design, sliders } from '@eightshift/ui-components/icons';
 
 // This block is only used if you want to include custom external blocks to forms.
 export const FieldOptions = ({ attributes, setAttributes }) => {
 	return (
 		<>
-			<Tabs>
+			<Tabs align='center'>
 				<TabList>
 					<Tab
 						icon={sliders}
@@ -21,17 +21,17 @@ export const FieldOptions = ({ attributes, setAttributes }) => {
 				</TabList>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<FieldOptionsExternalBlocks
 							attributes={attributes}
 							setAttributes={setAttributes}
 							prefix='field'
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<FieldOptionsLayout
 							{...props('field', attributes, {
 								setAttributes,
@@ -42,7 +42,7 @@ export const FieldOptions = ({ attributes, setAttributes }) => {
 							fieldWidthTablet={attributes.fieldWidthTablet}
 							fieldWidthMobile={attributes.fieldWidthMobile}
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 			</Tabs>
 		</>

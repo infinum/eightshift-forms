@@ -1,5 +1,12 @@
 /* stylelint-disable declaration-no-important */
 
+/* stylelint-disable at-rule-prelude-no-invalid, at-rule-no-unknown -- Tailwind v4 directives */
+@import 'tailwindcss/theme.css' prefix(esf) reference;
+@import 'tailwindcss/utilities.css' prefix(esf) source(none);
+
+@source inline('esf:hidden esf:sr-only esf:invisible');
+/* stylelint-enable at-rule-prelude-no-invalid, at-rule-no-unknown */
+
 .es-form-is-hidden {
 	display: none;
 	pointer-events: none;

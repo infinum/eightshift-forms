@@ -6,8 +6,8 @@ import { __ } from '@wordpress/i18n';
 import { ExternalLink } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
 import { getAttrKey, checkAttr, props, fetchFromWpRest, ManageFileButton } from '@eightshift/frontend-libs-tailwind/scripts';
-import { BaseControl, MultiSelect, AsyncSelect, Repeater, RepeaterItem, Button, ContainerPanel, InputField, Container, Tabs, TabList, Tab, TabPanel, ButtonGroup, ContainerGroup, OptionSelect, FilePickerShell, ToggleButton, ItemCollection, HStack, Checkbox } from '@eightshift/ui-components';
-import { blockParts, codeVariable, file, form, locationSettings, moreH, trash, visible, branch, link, optionListAlt, plusCircle, locationAllow, fieldReadonly, location } from '@eightshift/ui-components/icons';
+import { BaseControl, OptionPicker, List, RepeaterItem, Button, Panel, Input, ControlGroup, Tabs, TabList, Tab, TabPanel, ButtonGroup, FilePickerShell, ToggleButton, HStack, Checkbox } from '@eightshift/ui-components';
+import { blockParts, codeVariable, file, form, locationSettings, moreH, trash, visible, link, optionListAlt, plusCircle, locationAllow, fieldReadonly, location } from '@eightshift/ui-components/icons';
 import { ConditionalTagsFormsOptions } from '../../../components/conditional-tags/components/conditional-tags-forms-options';
 import { FormEditButton, LocationsButton, SettingsButton } from '../../../components/utils';
 import { getRestUrl, getUtilsIcons } from '../../../components/form/assets/state-init';
@@ -16,9 +16,8 @@ import manifest from '../manifest.json';
 
 const FilePicker = ({ onChange, fileUrl, fileId }) => {
 	return (
-		<FilePickerShell
+		<FilePickerShell.File
 			url={fileUrl}
-			type='file'
 			noUrlContent={
 				<>
 					<ManageFileButton onChange={onChange} />
@@ -35,17 +34,17 @@ const FilePicker = ({ onChange, fileUrl, fileId }) => {
 				onChange={onChange}
 				currentId={fileId}
 				buttonProps={{
-					className: 'es:grow',
+					className: 'esf:grow',
 				}}
 			/>
 
 			<Button
 				onPress={() => onChange({ id: undefined, url: undefined })}
-				className='es:grow'
+				className='esf:grow'
 			>
 				{__('Remove', 'eightshift-frontend-libs-tailwind')}
 			</Button>
-		</FilePickerShell>
+		</FilePickerShell.File>
 	);
 };
 
@@ -108,7 +107,7 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 
 	return (
 		<>
-			<Tabs>
+			<Tabs align='center'>
 				<TabList>
 					<Tab
 						icon={form}
@@ -141,8 +140,8 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 				</TabList>
 
 				<TabPanel>
-					<ContainerPanel>
-						<AsyncSelect
+					<Panel>
+						<OptionPicker.SelectAsync
 							aria-label={__('Form to display', 'eightshift-forms')}
 							value={selectedForm}
 							fetchFunction={fetchFromWpRest(esFormsLocalization?.postTypes?.forms, {
@@ -194,41 +193,34 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 							<SettingsButton formId={formsFormPostId} />
 							<LocationsButton formId={formsFormPostId} />
 						</ButtonGroup>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
-						<Tabs type='chips'>
+					<Panel>
+						<Tabs.Pill>
 							<TabList>
 								<Tab label={__('Simple (key/value)', 'eightshift-forms')} />
 								<Tab label={__('Custom', 'eightshift-forms')} />
 							</TabList>
 
 							<TabPanel>
-								<ContainerGroup>
-									<ItemCollection
-										icon={branch}
-										label={__('Variations', 'eightshift-forms')}
+								<div className='esf:flex esf:flex-col esf:gap-4'>
+									<List
 										items={formsVariation}
 										onChange={(value) => setAttributes({ [getAttrKey('formsVariation', attributes, manifest)]: value })}
-										addDefaultItem={{
-											title: '',
-											slug: '',
-										}}
-										noExpandAllButton
 									>
 										{(item) => {
 											const { title, slug, updateData, deleteItem } = item;
 
 											return (
-												<Container
+												<ControlGroup.Item
 													className='esf:group'
 													lessSpaceStart
 													lessSpaceEnd
 												>
 													<HStack noWrap>
-														<InputField
+														<Input.Text
 															aria-label={__('Key', 'eightshift-forms')}
 															placeholder={__('Key', 'eightshift-forms')}
 															value={title}
@@ -239,7 +231,7 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 
 														<span>:</span>
 
-														<InputField
+														<Input.Text
 															aria-label={__('Value', 'eightshift-forms')}
 															placeholder={__('Value', 'eightshift-forms')}
 															value={slug}
@@ -251,18 +243,17 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 														<Button
 															icon={trash}
 															onClick={deleteItem}
-															label={__('Remove', 'eightshift-forms')}
-															size='small'
-															type='dangerGhost'
-															className='esf:ml-auto esf:not-group-hover:not-group-has-focus-visible:opacity-0'
+															aria-label={__('Remove', 'eightshift-forms')}
+															type='ghost'
+															className='esf:ml-auto esf:not-group-hover:not-group-has-focus-visible:opacity-0 es-uic-theme-red'
 														/>
 													</HStack>
-												</Container>
+												</ControlGroup.Item>
 											);
 										}}
-									</ItemCollection>
+									</List>
 
-									<Container
+									<ControlGroup.Item
 										lessSpaceStart
 										lessSpaceEnd
 									>
@@ -278,43 +269,38 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 										>
 											{__('Variation', 'eightshift-forms')}
 										</Button>
-									</Container>
-								</ContainerGroup>
+									</ControlGroup.Item>
+								</div>
 							</TabPanel>
 
 							<TabPanel>
-								<ContainerGroup title={__('Custom variation', 'eightshift-forms')}>
-									<Container>
-										<InputField
-											label={__('Title', 'eightshift-forms')}
-											value={formsVariationData?.title}
-											onChange={(value) => {
-												const newArray = { ...formsVariationData };
-												newArray.title = value;
+								<ControlGroup.Section label={__('Custom variation', 'eightshift-forms')}>
+									<Input.Text
+										label={__('Title', 'eightshift-forms')}
+										value={formsVariationData?.title}
+										onChange={(value) => {
+											const newArray = { ...formsVariationData };
+											newArray.title = value;
 
-												setAttributes({ [getAttrKey('formsVariationData', attributes, manifest)]: newArray });
-											}}
-											inline
-										/>
-									</Container>
+											setAttributes({ [getAttrKey('formsVariationData', attributes, manifest)]: newArray });
+										}}
+										inline
+									/>
 
-									<Container>
-										<InputField
-											label={__('Subtitle', 'eightshift-forms')}
-											value={formsVariationData?.subtitle}
-											onChange={(value) => {
-												const newArray = { ...formsVariationData };
-												newArray.subtitle = value;
+									<Input.Text
+										label={__('Subtitle', 'eightshift-forms')}
+										value={formsVariationData?.subtitle}
+										onChange={(value) => {
+											const newArray = { ...formsVariationData };
+											newArray.subtitle = value;
 
-												setAttributes({ [getAttrKey('formsVariationData', attributes, manifest)]: newArray });
-											}}
-											inline
-										/>
-									</Container>
-								</ContainerGroup>
+											setAttributes({ [getAttrKey('formsVariationData', attributes, manifest)]: newArray });
+										}}
+										inline
+									/>
+								</ControlGroup.Section>
 
-								<Repeater
-									noReordering
+								<List.Editable
 									label={__('Values', 'eightshift-forms')}
 									items={formsVariationDataFiles}
 									onChange={(value) =>
@@ -328,49 +314,43 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 
 										return (
 											<RepeaterItem label={title || __('New value', 'eightshift-forms')}>
-												<ContainerGroup label={__('Variation', 'eightshift-forms')}>
-													<Container>
-														<InputField
-															label={__('Label', 'eightshift-forms')}
-															value={label}
-															onChange={(value) => updateData({ label: value })}
-															inline
-														/>
-													</Container>
+												<ControlGroup.Section label={__('Variation', 'eightshift-forms')}>
+													<Input.Text
+														label={__('Label', 'eightshift-forms')}
+														value={label}
+														onChange={(value) => updateData({ label: value })}
+														inline
+													/>
 
-													<Container>
-														<InputField
-															label={__('Title', 'eightshift-forms')}
-															value={title}
-															onChange={(value) => updateData({ title: value })}
-															inline
-														/>
-													</Container>
-												</ContainerGroup>
+													<Input.Text
+														label={__('Title', 'eightshift-forms')}
+														value={title}
+														onChange={(value) => updateData({ title: value })}
+														inline
+													/>
+												</ControlGroup.Section>
 
-												<ContainerGroup>
-													<Container>
-														<OptionSelect
-															icon={optionListAlt}
-															label={__('Type', 'eightshift-forms')}
-															value={item.asFile ? 'file' : 'url'}
-															options={[
-																{ value: 'url', label: __('Link', 'eightshift-forms'), icon: link },
-																{ value: 'file', label: __('File', 'eightshift-forms'), icon: file },
-															]}
-															onChange={(value) => {
-																if (value === 'file') {
-																	updateData({ url: undefined, asFile: true });
-																} else {
-																	updateData({ file: undefined, asFile: false });
-																}
-															}}
-															inline
-														/>
-													</Container>
+												<div className='esf:flex esf:flex-col esf:gap-4'>
+													<OptionPicker.Buttons
+														icon={optionListAlt}
+														label={__('Type', 'eightshift-forms')}
+														value={item.asFile ? 'file' : 'url'}
+														options={[
+															{ value: 'url', label: __('Link', 'eightshift-forms'), icon: link },
+															{ value: 'file', label: __('File', 'eightshift-forms'), icon: file },
+														]}
+														onChange={(value) => {
+															if (value === 'file') {
+																updateData({ url: undefined, asFile: true });
+															} else {
+																updateData({ file: undefined, asFile: false });
+															}
+														}}
+														inline
+													/>
 
-													<Container hidden={item.asFile}>
-														<InputField
+													{!item.asFile && (
+														<Input.Text
 															icon={link}
 															label={__('URL', 'eightshift-forms')}
 															value={item.url}
@@ -385,9 +365,9 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 															monospaceFont
 															inline
 														/>
-													</Container>
+													)}
 
-													<Container hidden={!item.asFile}>
+													{item.asFile && (
 														<FilePicker
 															onChange={({ id, url, title }) => {
 																updateData({
@@ -401,71 +381,65 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 															fileId={item?.file?.id}
 															fileUrl={item?.file?.url?.substring(item?.file?.url?.lastIndexOf('/') + 1)}
 														/>
-													</Container>
-												</ContainerGroup>
+													)}
+												</div>
 
-												<ContainerGroup label={__('Field', 'eightshift-forms')}>
-													<Container>
-														<InputField
-															label={__('Name', 'eightshift-forms')}
-															value={item.fieldName}
-															onChange={(value) => {
-																const newArray = [...formsVariationDataFiles];
-																newArray[index].fieldName = value;
+												<ControlGroup.Section label={__('Field', 'eightshift-forms')}>
+													<Input.Text
+														label={__('Name', 'eightshift-forms')}
+														value={item.fieldName}
+														onChange={(value) => {
+															const newArray = [...formsVariationDataFiles];
+															newArray[index].fieldName = value;
 
-																setAttributes({
-																	[getAttrKey('formsVariationDataFiles', attributes, manifest)]: newArray,
-																});
-															}}
-															inline
-														/>
-													</Container>
+															setAttributes({
+																[getAttrKey('formsVariationDataFiles', attributes, manifest)]: newArray,
+															});
+														}}
+														inline
+													/>
 
-													<Container>
-														<InputField
-															label={__('Value', 'eightshift-forms')}
-															value={item.fieldValue}
-															onChange={(value) => {
-																const newArray = [...formsVariationDataFiles];
-																newArray[index].fieldValue = value;
+													<Input.Text
+														label={__('Value', 'eightshift-forms')}
+														value={item.fieldValue}
+														onChange={(value) => {
+															const newArray = [...formsVariationDataFiles];
+															newArray[index].fieldValue = value;
 
-																setAttributes({
-																	[getAttrKey('formsVariationDataFiles', attributes, manifest)]: newArray,
-																});
-															}}
-															monospaceFont
-															inline
-														/>
-													</Container>
-												</ContainerGroup>
+															setAttributes({
+																[getAttrKey('formsVariationDataFiles', attributes, manifest)]: newArray,
+															});
+														}}
+														monospaceFont
+														inline
+													/>
+												</ControlGroup.Section>
 											</RepeaterItem>
 										);
 									}}
-								</Repeater>
+								</List.Editable>
 							</TabPanel>
-						</Tabs>
-					</ContainerPanel>
+						</Tabs.Pill>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
-						<Container standalone>
-							<MultiSelect
-								icon={locationAllow}
-								label={__('Show form in', 'eightshift-forms')}
-								value={formsFormGeolocationAlternatives?.length > 0 ? [] : formsFormGeolocation}
-								options={geoFormFields}
-								onChange={(value) => setAttributes({ [getAttrKey('formsFormGeolocation', attributes, manifest)]: value })}
-								disabled={formsFormGeolocationAlternatives?.length > 0}
-								placeholder={formsFormGeolocationAlternatives?.length > 0 ? __('Overriden by advanced rules', 'eightshift-forms') : __('Select locations', 'eightshift-forms')}
-								simpleValue
-								noMinWidth
-								searchable
-							/>
-						</Container>
+					<Panel>
+						<OptionPicker.MultiSelect
+							icon={locationAllow}
+							label={__('Show form in', 'eightshift-forms')}
+							value={formsFormGeolocationAlternatives?.length > 0 ? [] : formsFormGeolocation}
+							options={geoFormFields}
+							onChange={(value) => setAttributes({ [getAttrKey('formsFormGeolocation', attributes, manifest)]: value })}
+							disabled={formsFormGeolocationAlternatives?.length > 0}
+							placeholder={formsFormGeolocationAlternatives?.length > 0 ? __('Overriden by advanced rules', 'eightshift-forms') : __('Select locations', 'eightshift-forms')}
+							simpleValue
+							noMinWidth
+							searchable
+						/>
 
-						<ContainerGroup>
-							<Container centered>
+						<div className='esf:flex esf:flex-col esf:gap-4'>
+							<ControlGroup.Item centered>
 								<BaseControl
 									icon={locationSettings}
 									label={__('Advanced geolocation rules', 'eightshift-forms')}
@@ -484,9 +458,9 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 										)}
 									</HelpTooltip>
 								</BaseControl>
-							</Container>
+							</ControlGroup.Item>
 
-							<ItemCollection
+							<List
 								items={formsFormGeolocationAlternatives}
 								onChange={(value) =>
 									setAttributes({
@@ -498,11 +472,11 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 									const { form, geoLocation, updateData, deleteItem } = item;
 
 									return (
-										<Container lessSpaceEnd>
+										<ControlGroup.Item lessSpaceEnd>
 											<div className='esf:grid esf:grid-cols-[auto_1fr_auto] esf:grid-rows-2 esf:gap-y-4 esf:gap-x-8 esf:items-center esf:group'>
 												<span className='esf:col-1 esf:row-1'>{__('Show', 'eightshift-forms')}</span>
 
-												<AsyncSelect
+												<OptionPicker.SelectAsync
 													className='esf:col-2 esf:row-1'
 													value={Object.keys(form ?? {}).length ? form : { id: item?.formId }}
 													fetchFunction={fetchFromWpRest(esFormsLocalization?.postTypes?.forms, {
@@ -550,7 +524,7 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 
 												<span className='esf:col-1 esf:row-2'>{__('if in', 'eightshift-forms')}</span>
 
-												<MultiSelect
+												<OptionPicker.MultiSelect
 													className='esf:col-2 esf:row-2'
 													value={geoLocation}
 													options={geoFormFields}
@@ -562,18 +536,17 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 												<Button
 													icon={trash}
 													onClick={deleteItem}
-													label={__('Remove', 'eightshift-forms')}
-													className='esf:row-1 esf:col-3 esf:not-group-hover:not-group-focus-within:opacity-0'
-													type='dangerGhost'
-													size='small'
+													aria-label={__('Remove', 'eightshift-forms')}
+													className='esf:row-1 esf:col-3 esf:not-group-hover:not-group-focus-within:opacity-0 es-uic-theme-red'
+													type='ghost'
 												/>
 											</div>
-										</Container>
+										</ControlGroup.Item>
 									);
 								}}
-							</ItemCollection>
+							</List>
 
-							<Container
+							<ControlGroup.Item
 								lessSpaceStart
 								lessSpaceEnd
 							>
@@ -589,8 +562,8 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 								>
 									{__('Rule', 'eightshift-forms')}
 								</Button>
-							</Container>
-						</ContainerGroup>
+							</ControlGroup.Item>
+						</div>
 
 						{formsFormGeolocationAlternatives?.length > 0 && (
 							<ToggleButton
@@ -601,44 +574,39 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 								{__('Preview rules', 'eightshift-forms')}
 							</ToggleButton>
 						)}
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
+					<Panel>
 						<ConditionalTagsFormsOptions
 							{...props('conditionalTags', attributes, {
 								setAttributes,
 								conditionalTagsPostId: formsFormPostId,
 							})}
 						/>
-					</ContainerPanel>
+					</Panel>
 				</TabPanel>
 
 				<TabPanel>
-					<ContainerPanel>
-						<Container standalone>
-							<InputField
-								icon={codeVariable}
-								label={__('Additional type specifier', 'eightshift-forms')}
-								value={formsFormDataTypeSelector}
-								onChange={(value) => setAttributes({ [getAttrKey('formsFormDataTypeSelector', attributes, manifest)]: value })}
-								monospaceFont
-								inline
-							/>
-						</Container>
+					<Panel>
+						<Input.Text
+							icon={codeVariable}
+							label={__('Additional type specifier', 'eightshift-forms')}
+							value={formsFormDataTypeSelector}
+							onChange={(value) => setAttributes({ [getAttrKey('formsFormDataTypeSelector', attributes, manifest)]: value })}
+							monospaceFont
+							inline
+						/>
 
-						<ContainerGroup
-							hidden={formsStyleOptions?.length < 1}
-							label={__('Style presets', 'eightshift-forms')}
-						>
-							{formsStyleOptions.map((option, index) => {
-								return (
-									<Container
-										key={index}
-										centered
-									>
+						{!(formsStyleOptions?.length < 1) && (
+							<ControlGroup.Section
+								label={__('Style presets', 'eightshift-forms')}
+							>
+								{formsStyleOptions.map((option, index) => {
+									return (
 										<Checkbox
+											key={index}
 											label={option.label}
 											checked={formsStyle.includes(option.value)}
 											onChange={(value) => {
@@ -646,11 +614,11 @@ export const FormsOptions = ({ attributes, setAttributes, preview }) => {
 												setAttributes({ [getAttrKey('formsStyle', attributes, manifest)]: newValue });
 											}}
 										/>
-									</Container>
-								);
-							})}
-						</ContainerGroup>
-					</ContainerPanel>
+									);
+								})}
+							</ControlGroup.Section>
+						)}
+					</Panel>
 				</TabPanel>
 			</Tabs>
 		</>

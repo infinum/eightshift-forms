@@ -31,7 +31,7 @@ $additionalAttributes = [
 
 ?>
 
-<div class="esf-main-container es:css-reset esf:flex esf:flex-col esf:gap-12 esf:-ml-20 esf:p-40 es:font-sans">
+<div class="esf-main-container es:css-reset esf:flex esf:flex-col esf:gap-12 esf:-ml-20 esf:p-40 esf:font-sans">
 	<?php
 	if ($adminListingPageTitle) {
 		echo Helpers::render('intro', [

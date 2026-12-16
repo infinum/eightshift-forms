@@ -1,4 +1,4 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { WorkableEditor } from './components/workable-editor';
 import { WorkableOptions } from './components/workable-options';
 
@@ -7,13 +7,13 @@ export const Workable = (props) => {
 
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<WorkableOptions
 					{...props}
 					clientId={props.clientId}
 					itemIdKey={itemIdKey}
 				/>
-			</InspectorControls>
+			</FormsInspectorControls>
 			<WorkableEditor
 				{...props}
 				itemIdKey={itemIdKey}

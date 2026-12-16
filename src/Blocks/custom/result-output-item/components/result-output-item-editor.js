@@ -1,18 +1,17 @@
 import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
-import { useInnerBlocksProps } from '@wordpress/block-editor';
+import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 import { checkAttr } from '@eightshift/frontend-libs-tailwind/scripts';
 import manifest from '../manifest.json';
 import { CONDITIONAL_TAGS_OPERATORS_EXTENDED_LABELS, CONDITIONAL_TAGS_OPERATORS_LABELS } from '../../../components/conditional-tags/components/conditional-tags-labels';
 import globalManifest from '../../../manifest.json';
-import { Container, ContainerGroup, RichLabel } from '@eightshift/ui-components';
+import { ControlGroup, RichLabel } from '@eightshift/ui-components';
 import { visible, warningFill } from '@eightshift/ui-components/icons';
 import { clsx } from '@eightshift/ui-components/utilities';
 
 export const ResultOutputItemEditor = ({ attributes }) => {
 	const { blockClass } = attributes;
 
-	const innerBlocksProps = useInnerBlocksProps({ className: 'esf:mt-16' });
 
 	const resultOutputItemName = checkAttr('resultOutputItemName', attributes, manifest);
 	const resultOutputItemValueStart = checkAttr('resultOutputItemValue', attributes, manifest);
@@ -43,59 +42,66 @@ export const ResultOutputItemEditor = ({ attributes }) => {
 		outputName = `${operatorLabel} ${resultOutputItemValueStart}`;
 	}
 
+	const blockProps = useBlockProps({
+		className: clsx(
+			blockClass,
+			'esf:p-8',
+			!isValidConfiguration && 'esf-ui-scope es:css-reset esf:font-sans esf:text-sm',
+			isValidConfiguration && 'esf:border esf:border-current/10 esf:border-dashed esf:rounded-md',
+		),
+	});
+	const innerBlocksProps = useInnerBlocksProps({ className: 'esf:mt-16' });
+
 	if (!isValidConfiguration) {
 		return (
-			<div className={clsx(blockClass, 'esf:p-8 es:font-sans es:text-sm')}>
-				<ContainerGroup>
-					<Container
-						className='es-uic-theme-orange'
+			<div {...blockProps}>
+				<div className='esf:flex esf:flex-col esf:gap-4'>
+					<ControlGroup.Item
+						className='es-uic-theme-orange esf:min-h-36 esf:py-4!'
 						centered
-						elevated
-						compact
-						accent
+						variant='primary'
 					>
 						{__('Result output item', 'eightshift-forms')}
-					</Container>
+					</ControlGroup.Item>
 
-					<Container centered>
+					<ControlGroup.Item centered>
 						<RichLabel
 							icon={warningFill}
 							label={__('Missing configuration options!', 'eightshift-forms')}
 						/>
-					</Container>
-				</ContainerGroup>
+					</ControlGroup.Item>
+				</div>
 			</div>
 		);
 	}
 
 	return (
-		<div className={clsx(blockClass, 'esf:p-8 esf:border esf:border-current/10 esf:border-dashed esf:rounded-md')}>
-			<div className='es:font-sans es:text-sm'>
-				<ContainerGroup>
-					<Container
+		<div {...blockProps}>
+			<div className='esf-ui-scope es:css-reset esf:font-sans esf:text-sm'>
+				<div className='esf:flex esf:flex-col esf:gap-4'>
+					<ControlGroup.Item
 						centered
-						elevated
-						compact
-						accent
+						className='esf:min-h-36 esf:py-4!'
+						variant='primary'
 					>
 						{__('Result output item', 'eightshift-forms')}
-					</Container>
-					<Container centered>
+					</ControlGroup.Item>
+					<ControlGroup.Item centered>
 						<RichLabel
 							icon={visible}
 							label={__('Show', 'eightshift-forms')}
-							className='esf:font-bold! es:text-mauve-600-600'
+							className='esf:font-bold! esf:text-mauve-600'
 						/>
 						&nbsp;
 						{__('if the variable name is', 'eightshift-forms')}
 						&nbsp;
-						<span className='esf:font-medium es:font-mono es:text-mauve-600-600'>{resultOutputItemName}</span>
+						<span className='esf:font-medium esf:font-mono esf:text-mauve-600'>{resultOutputItemName}</span>
 						&nbsp;
 						{__('and variable value', 'eightshift-forms')}
 						&nbsp;
-						<span className='esf:font-medium es:font-mono es:text-mauve-600-600'>{outputName}</span>
-					</Container>
-				</ContainerGroup>
+						<span className='esf:font-medium esf:font-mono esf:text-mauve-600'>{outputName}</span>
+					</ControlGroup.Item>
+				</div>
 			</div>
 
 			<div {...innerBlocksProps} />

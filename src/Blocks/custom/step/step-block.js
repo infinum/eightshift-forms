@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { StepEditor } from './components/step-editor';
 import { StepOptions } from './components/step-options';
 
 export const Step = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<StepOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<StepEditor {...props} />
 		</>
 	);

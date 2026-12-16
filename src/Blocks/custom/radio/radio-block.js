@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { RadioEditor } from './components/radio-editor';
 import { RadioOptions } from './components/radio-options';
 
 export const Radio = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<RadioOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<RadioEditor {...props} />
 		</>
 	);

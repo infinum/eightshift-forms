@@ -1,13 +1,13 @@
-import { InspectorControls } from '@wordpress/block-editor';
+import { FormsInspectorControls } from '../../components/utils/forms-inspector-controls';
 import { CheckboxEditor } from './components/checkbox-editor';
 import { CheckboxOptions } from './components/checkbox-options';
 
 export const Checkbox = (props) => {
 	return (
 		<>
-			<InspectorControls>
+			<FormsInspectorControls>
 				<CheckboxOptions {...props} />
-			</InspectorControls>
+			</FormsInspectorControls>
 			<CheckboxEditor {...props} />
 		</>
 	);

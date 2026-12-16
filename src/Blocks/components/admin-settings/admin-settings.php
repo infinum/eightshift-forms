@@ -28,7 +28,7 @@ if (!$adminSettingsSidebar || !$adminSettingsForm) {
 
 ?>
 
-<div class="esf-main-container esf:css-reset esf:flex esf:flex-row esf:gap-30 esf:-ml-20 esf:p-40 esf:bg-white esf:min-h-screen es:font-sans es:css-reset">
+<div class="esf-main-container esf:flex esf:flex-row esf:gap-30 esf:-ml-20 esf:p-40 esf:bg-white esf:min-h-screen esf:font-sans es:css-reset">
 	<div class="esf:flex esf:max-w-120 esf:w-full esf:flex-col esf:gap-24 esf:sticky esf:self-start">
 		<?php
 		echo Helpers::render('button', [

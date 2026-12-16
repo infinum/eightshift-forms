@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { select } from '@wordpress/data';
 import { props } from '@eightshift/frontend-libs-tailwind/scripts';
-import { BaseControl, Button, ContainerPanel, HStack, ButtonGroup, Container, TriggeredPopover, RichLabel, Tabs, TabList, Tab, TabPanel } from '@eightshift/ui-components';
+import { BaseControl, Panel, ButtonGroup, ControlGroup, PromptPopover, Tabs, TabList, Tab, TabPanel } from '@eightshift/ui-components';
 import { LocationsButton, SettingsButton, resetInnerBlocks } from '../../utils';
 import { formAlt, moreH, reset, treeAlt2, warning } from '@eightshift/ui-components/icons';
 import { FormOptions, FormOptionsAdvanced } from '../../../components/form/components/form-options';
@@ -11,7 +11,7 @@ export const IntegrationsInternalOptions = ({ attributes, setAttributes, clientI
 	const postId = select('core/editor').getCurrentPostId();
 
 	return (
-		<Tabs>
+		<Tabs align='center'>
 			<TabList>
 				<Tab
 					icon={formAlt}
@@ -28,7 +28,7 @@ export const IntegrationsInternalOptions = ({ attributes, setAttributes, clientI
 			</TabList>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<ButtonGroup>
 						<SettingsButton />
 						<LocationsButton />
@@ -39,76 +39,56 @@ export const IntegrationsInternalOptions = ({ attributes, setAttributes, clientI
 							setAttributes,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<StepMultiflowOptions
 						{...props('step', attributes, {
 							setAttributes,
 							stepMultiflowPostId: postId,
 						})}
 					/>
-				</ContainerPanel>
+				</Panel>
 			</TabPanel>
 
 			<TabPanel>
-				<ContainerPanel>
+				<Panel>
 					<FormOptionsAdvanced
 						{...props('form', attributes, {
 							setAttributes,
 						})}
 					/>
 
-					<Container
+					<ControlGroup.Item
 						className='es-uic-theme-orange'
 						standalone
-						elevated
-						accent
+						variant='raised'
 					>
 						<BaseControl
 							icon={warning}
 							label={__('Danger zone', 'eightshift-forms')}
 							inline
 						>
-							<TriggeredPopover
+							<PromptPopover
 								triggerButtonLabel={__('Reset form', 'eightshift-forms')}
 								triggerButtonIcon={reset}
-								triggerButtonProps={{
-									className: 'esf:grow',
-								}}
-								className='esf:max-w-xs esf:p-16'
+								triggerButtonProps={{ type: 'primary', className: 'esf:grow' }}
 								wrapperClassName='es-uic-theme-orange'
-							>
-								<RichLabel
-									icon={reset}
-									label={__('Reset form?', 'eightshift-forms')}
-									subtitle={__('Current configuration will be deleted.', 'eightshift-forms')}
-								/>
-
-								<HStack className='esf:justify-end esf:mt-20'>
-									<Button
-										slot='close'
-										type='ghost'
-									>
-										{__('Cancel', 'eightshift-forms')}
-									</Button>
-
-									<Button
-										onClick={() => {
-											// Reset block to original state.
-											resetInnerBlocks(clientId, true);
-										}}
-										type='selected'
-									>
-										{__('Reset', 'eightshift-forms')}
-									</Button>
-								</HStack>
-							</TriggeredPopover>
+								icon={reset}
+								label={__('Reset form?', 'eightshift-forms')}
+								subtitle={__('Current configuration will be deleted.', 'eightshift-forms')}
+								primaryLabel={__('Reset', 'eightshift-forms')}
+								secondaryLabel={__('Cancel', 'eightshift-forms')}
+								onPrimary={(close) => {
+									close();
+									resetInnerBlocks(clientId, true);
+								}}
+							/>
 						</BaseControl>
-					</Container>
-				</ContainerPanel>
+					</ControlGroup.Item>
+				</Panel>
 			</TabPanel>
 		</Tabs>
 	);

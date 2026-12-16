@@ -12,11 +12,11 @@
 
 import { unregisterBlockType } from '@wordpress/blocks';
 import { registerBlocks } from '@eightshift/frontend-libs-tailwind/scripts/editor';
-import { dynamicImport } from '@eightshift/frontend-libs-tailwind/scripts';
 import globalManifest from '../../manifest.json';
 import './editor-hooks';
 import './store';
 
+// The Bun editor discovery step replaces these literal contexts with static imports.
 registerBlocks(
 	globalManifest,
 	null,
@@ -29,10 +29,6 @@ registerBlocks(
 	require.context('./../../custom', true, /-deprecations.js$/),
 	require.context('./../../custom', true, /-overrides.js$/),
 );
-
-// Import styles.
-dynamicImport(require.context('./../../components', true, /styles-editor.css$/));
-dynamicImport(require.context('./../../custom', true, /styles-editor.css$/));
 
 if (esFormsLocalization?.currentPostType?.isForms) {
 	globalManifest?.unregisterBlocks?.forms?.forEach((block) => unregisterBlockType(block));
