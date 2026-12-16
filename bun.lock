@@ -5,7 +5,7 @@
     "": {
       "name": "@eightshift/eightshift-forms",
       "dependencies": {
-        "@eightshift/frontend-libs-tailwind": "^5.0.2",
+        "@eightshift/frontend-libs-tailwind": "^5.0.3",
         "@eightshift/ui-components": "^9.0.3",
         "@tailwindcss/typography": "^0.5.20",
         "autosize": "^6.0.1",
@@ -70,7 +70,7 @@
 
     "@dual-bundle/import-meta-resolve": ["@dual-bundle/import-meta-resolve@4.2.1", "", {}, "sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg=="],
 
-    "@eightshift/frontend-libs-tailwind": ["@eightshift/frontend-libs-tailwind@5.0.2", "", { "dependencies": { "@stylistic/eslint-plugin": "^6.1.0", "@stylistic/stylelint-plugin": "^6.0.2", "@tailwindcss/node": "^4.3.5", "@tailwindcss/oxide": "^4.3.5", "browserslist": "^4.29.6", "enhanced-resolve": "^5.27.2", "es-module-lexer": "^3.0.5", "eslint": "^9.39.5", "eslint-config-prettier": "^10.2.0", "eslint-plugin-better-tailwindcss": "^4.12.0", "eslint-plugin-react": "^7.37.5", "eslint-plugin-react-hooks": "^7.1.1", "eslint-plugin-unused-imports": "^4.4.1", "glob": "^15.0.3", "globals": "^17.15.0", "lightningcss": "^1.33.0", "oxlint": "^1.97.0", "postcss": "^8.5.34", "postcss-value-parser": "^4.2.0", "sonner": "^2.0.8", "stylelint": "^18.2.0", "stylelint-config-standard": "^41.1.0" }, "peerDependencies": { "@eightshift/ui-components": "^9.0.0" }, "bin": { "tw-sweep": "bin/tw-sweep.mjs", "eightshift-build": "bun/cli.mjs" } }, "sha512-hRV4IlGMRQJmVpqqCTEzdZG88wMrqRzwXtGo7eoinUTmWylH2EL4ntQbmQC7ubI7PbC8buVaVSc5lYU4jrq2og=="],
+    "@eightshift/frontend-libs-tailwind": ["@eightshift/frontend-libs-tailwind@5.0.3", "", { "dependencies": { "@stylistic/eslint-plugin": "^6.1.0", "@stylistic/stylelint-plugin": "^6.0.2", "@tailwindcss/node": "^4.3.5", "@tailwindcss/oxide": "^4.3.5", "browserslist": "^4.29.6", "enhanced-resolve": "^5.27.2", "es-module-lexer": "^3.0.5", "eslint": "^9.39.5", "eslint-config-prettier": "^10.2.0", "eslint-plugin-better-tailwindcss": "^4.12.0", "eslint-plugin-react": "^7.37.5", "eslint-plugin-react-hooks": "^7.1.1", "eslint-plugin-unused-imports": "^4.4.1", "glob": "^15.0.3", "globals": "^17.15.0", "lightningcss": "^1.33.0", "oxlint": "^1.97.0", "postcss": "^8.5.34", "postcss-value-parser": "^4.2.0", "sonner": "^2.0.8", "stylelint": "^18.2.0", "stylelint-config-standard": "^41.1.0" }, "peerDependencies": { "@eightshift/ui-components": "^9.0.0" }, "bin": { "tw-sweep": "bin/tw-sweep.mjs", "eightshift-build": "bun/cli.mjs" } }, "sha512-0X6+jWlWSdppcjglaYg89RE+J3DJ39Dk5lXvRSC4EnsbT72m+84aBJ7RgUCzNFFcKX8OkBlUOs6OxDmWWsbUzQ=="],
 
     "@eightshift/ui-components": ["@eightshift/ui-components@9.0.3", "", { "dependencies": { "@fontsource/dm-mono": "^5.3.1", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "html-entities": "^2.6.0", "just-is-empty": "^3.4.1", "motion": "^15.0.2", "react-aria-components": "^1.23.0", "react-jsx-parser": "^2.4.1" }, "peerDependencies": { "react": "^18.3.1", "react-dom": "^18.3.1", "use-sync-external-store": "^1.6.0" } }, "sha512-CwebGoquW1gKZqgeHF5HjkmI025lavQuTI8TAGU+8v3/13TcA+96TLNkhs4EJv7zKk9FIXpsHeg8R2H3c7mByw=="],
 

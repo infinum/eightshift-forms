@@ -42,7 +42,7 @@
 		"lint-staged": "^17.7.0"
 	},
 	"dependencies": {
-		"@eightshift/frontend-libs-tailwind": "^5.0.2",
+		"@eightshift/frontend-libs-tailwind": "^5.0.3",
 		"@eightshift/ui-components": "^9.0.3",
 		"@tailwindcss/typography": "^0.5.20",
 		"autosize": "^6.0.1",
