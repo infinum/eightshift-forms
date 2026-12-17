@@ -21,6 +21,7 @@ use EightshiftForms\Helpers\DeveloperHelpers;
 use EightshiftForms\Helpers\HooksHelpers;
 use EightshiftForms\Labels\Labels;
 use EightshiftFormsVendor\EightshiftLibs\Helpers\Helpers;
+use WP_Error;
 
 /**
  * SpotlerClient integration class.
@@ -178,6 +179,23 @@ class SpotlerClient implements ClientInterface
 		$properties = [];
 		foreach ($item['fields'] ?? [] as $property) {
 			$properties[(string) ($property['name'] ?? '')] = $property;
+		}
+
+		// Without the property list every submitted field would be dropped, so fail instead of subscribing only the e-mail.
+		if ($properties === []) {
+			$details = ApiHelpers::getIntegrationApiResponseDetails(
+				SettingsSpotler::SETTINGS_TYPE_KEY,
+				new WP_Error('spotler_properties_unavailable', 'Spotler Mail+ contact properties are unavailable.'),
+				self::BASE_URL . '/contact/properties/list',
+				$params,
+				$files,
+				$itemId,
+				$formId
+			);
+
+			$details[Config::IARD_MSG] = Labels::LABEL_SPOTLER_INTEGRATION_ERROR;
+
+			return ApiHelpers::getIntegrationErrorInternalOutput($details);
 		}
 
 		$body = [
