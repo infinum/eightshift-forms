@@ -77,6 +77,11 @@
 			"blockName": "eightshift-forms/mailerlite"
 		},
 		{
+			"label": "Spotler Mail+",
+			"slug": "spotler",
+			"blockName": "eightshift-forms/spotler"
+		},
+		{
 			"label": "Goodbits",
 			"slug": "goodbits",
 			"blockName": "eightshift-forms/goodbits"

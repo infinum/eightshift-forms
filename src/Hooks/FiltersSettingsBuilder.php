@@ -33,6 +33,9 @@ use EightshiftForms\Integrations\Greenhouse\GreenhouseClient;
 use EightshiftForms\Integrations\Hubspot\HubspotClient;
 use EightshiftForms\Integrations\Mailchimp\MailchimpClient;
 use EightshiftForms\Integrations\Mailerlite\MailerliteClient;
+use EightshiftForms\Integrations\Spotler\Spotler;
+use EightshiftForms\Integrations\Spotler\SettingsSpotler;
+use EightshiftForms\Integrations\Spotler\SpotlerClient;
 use EightshiftForms\Integrations\Moments\Moments;
 use EightshiftForms\Integrations\Moments\MomentsClient;
 use EightshiftForms\Integrations\Moments\SettingsMoments;
@@ -314,6 +317,23 @@ class FiltersSettingsBuilder implements ServiceInterface
 					'desc' => \__('MailerLite integration settings.', 'eightshift-forms'),
 					'detail' => \__('Email service provider that makes it easier to plan email marketing campaigns for any growing business.', 'eightshift-forms'),
 					'externalLink' => 'https://www.mailerlite.com/',
+				],
+			],
+			SettingsSpotler::SETTINGS_TYPE_KEY => [
+				'settingsGlobal' => SettingsSpotler::FILTER_SETTINGS_GLOBAL_NAME,
+				'fields' => Spotler::FILTER_FORM_FIELDS_NAME,
+				'type' => Config::SETTINGS_INTERNAL_TYPE_INTEGRATION,
+				'integrationType' => Config::INTEGRATION_TYPE_DEFAULT,
+				'use' => SettingsSpotler::SETTINGS_SPOTLER_USE_KEY,
+				'settingsForceShow' => false,
+				'cache' => [
+					SpotlerClient::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME,
+				],
+				'labels' => [
+					'title' => \__('Spotler Mail+', 'eightshift-forms'),
+					'desc' => \__('Spotler Mail+ integration settings.', 'eightshift-forms'),
+					'detail' => \__('E-mail marketing platform for sending newsletters and managing contacts and subscriptions.', 'eightshift-forms'),
+					'externalLink' => 'https://spotler.com',
 				],
 			],
 			SettingsGoodbits::SETTINGS_TYPE_KEY => [

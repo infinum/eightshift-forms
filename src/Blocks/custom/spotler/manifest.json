@@ -1,0 +1,27 @@
+{
+	"$schema": "https://raw.githubusercontent.com/infinum/eightshift-frontend-libs-tailwind/main/schemas/block.json",
+	"apiVersion": 3,
+	"blockName": "spotler",
+	"title": "Spotler Mail+ form",
+	"description" : "Spotler Mail+ subscription form",
+	"category": "eightshift-forms",
+	"icon": {
+		"src": "spotler"
+	},
+	"keywords": [
+		"spotler"
+	],
+	"components": {
+		"form": "form",
+		"step": "step"
+	},
+	"hasInnerBlocks": true,
+	"supports": {
+		"inserter": false
+	},
+	"attributes": {
+		"spotlerIntegrationId": {
+			"type": "string"
+		}
+	}
+}
