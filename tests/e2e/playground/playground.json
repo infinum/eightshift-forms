@@ -15,14 +15,19 @@
 			"data": "<?php remove_filter('the_content', 'wpautop'); remove_theme_support('core-block-patterns'); add_filter('should_load_remote_block_patterns', '__return_false'); ?>"
 		},
 		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/spotler-mail-plus-mock.php",
+			"data": "<?php require_once WP_CONTENT_DIR . '/plugins/eightshift-forms/tests/e2e/playground/mocks/spotler-mail-plus.php';"
+		},
+		{
 			"step": "runPHP",
 			"code": "<?php require_once '/wordpress/wp-load.php'; activate_plugin('eightshift-forms/eightshift-forms.php'); ?>"
 		},
 		{
 			"step": "importWxr",
 			"file": {
-				"resource": "url",
-				"url": "https://github.com/infinum/eightshift-forms/blob/feature/tests/tests/e2e/playground/dataset.xml"
+				"resource": "vfs",
+				"path": "/wordpress/wp-content/plugins/eightshift-forms/tests/e2e/playground/dataset.xml"
 			}
 		},
 		{
@@ -30,7 +35,8 @@
 			"options": {
 				"permalink_structure": "/%postname%/",
 				"es-forms-calculator-use": "calculator-use",
-				"es-forms-validation-use-email-tld": "validation-use-email-tld"
+				"es-forms-validation-use-email-tld": "validation-use-email-tld",
+				"es-forms-spotler-use": "spotler-use"
 			}
 		}
 	],
@@ -48,6 +54,8 @@
 		"WP_HTTP_BLOCK_EXTERNAL": true,
 		"DISABLE_WP_CRON": true,
 		"AUTOSAVE_INTERVAL": 0,
-		"WP_POST_REVISIONS": false
+		"WP_POST_REVISIONS": false,
+		"ES_API_KEY_SPOTLER": "e2e-consumer-key",
+		"ES_API_SECRET_SPOTLER": "e2e-consumer-secret"
 	}
 }
