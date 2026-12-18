@@ -142,6 +142,11 @@ class SettingsSubmitRoute extends AbstractIntegrationFormSubmit
 			$fieldValue = $value['value'] ?? '';
 			$fieldType = $value['type'] ?? '';
 
+			// Credential inputs are write-only: blank means "keep the saved value".
+			if (($value['typeCustom'] ?? '') === 'password' && !$fieldValue) {
+				continue;
+			}
+
 			if (\in_array($fieldType, ['checkbox', 'select', 'country'], true)) {
 				$fieldValue = \implode(Config::DELIMITER, $fieldValue);
 			}
