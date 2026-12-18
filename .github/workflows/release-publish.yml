@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: ${{ github.workflow }}
@@ -26,6 +27,20 @@ jobs:
       - name: Read the release version
         id: release
         run: node .github/scripts/release.mjs plan >> "$GITHUB_OUTPUT"
+
+      # Only a merged release/<version> PR passed the Release check.
+      - name: Check the release source
+        if: steps.release.outputs.tagged == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          source_branch="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main") | .head.ref][0] // ""')"
+          if [ "$source_branch" != "release/$VERSION" ]; then
+            echo "::error::Version $VERSION has no tag, but this commit was not merged from release/$VERSION (merged from: ${source_branch:-no pull request}). Nothing was published; release it through release/$VERSION."
+            exit 1
+          fi
 
       - name: Publish the release
         if: steps.release.outputs.tagged == 'false'
