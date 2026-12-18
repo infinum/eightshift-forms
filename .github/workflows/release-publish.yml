@@ -1,0 +1,66 @@
+name: Release publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Tag and publish the release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # Tags decide whether this version is already released.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Read the release version
+        id: release
+        run: node .github/scripts/release.mjs plan >> "$GITHUB_OUTPUT"
+
+      # The Release check can be skipped or red at merge time unless a ruleset
+      # requires it, so repeat its gates before publishing.
+      - name: Check the version is newer
+        if: steps.release.outputs.tagged == 'false'
+        env:
+          # github.event.before is the previous main; GITHUB_SHA^1 is not after a rebase merge.
+          PREVIOUS_SHA: ${{ github.event.before }}
+        run: node .github/scripts/release.mjs newer
+
+      - name: Check the release source
+        if: steps.release.outputs.tagged == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          source_branch="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main") | .head.ref][0] // ""')"
+          if [ "$source_branch" != "release/$VERSION" ]; then
+            echo "::error::Version $VERSION has no tag, but this commit was not merged from release/$VERSION (merged from: ${source_branch:-no pull request}). Nothing was published; release it through release/$VERSION."
+            exit 1
+          fi
+
+      - name: Publish the release
+        if: steps.release.outputs.tagged == 'false'
+        env:
+          # A release made with GITHUB_TOKEN does not start other workflows, so
+          # bundle-release.yml would never attach the plugin zips.
+          GH_TOKEN: ${{ secrets.WORDPRESS_GH_ACTIONS }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          node .github/scripts/release.mjs notes > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
