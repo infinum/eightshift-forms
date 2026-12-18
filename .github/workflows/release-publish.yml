@@ -28,7 +28,15 @@ jobs:
         id: release
         run: node .github/scripts/release.mjs plan >> "$GITHUB_OUTPUT"
 
-      # Only a merged release/<version> PR passed the Release check.
+      # The Release check can be skipped or red at merge time unless a ruleset
+      # requires it, so repeat its gates before publishing.
+      - name: Check the version is newer
+        if: steps.release.outputs.tagged == 'false'
+        env:
+          # github.event.before is the previous main; GITHUB_SHA^1 is not after a rebase merge.
+          PREVIOUS_SHA: ${{ github.event.before }}
+        run: node .github/scripts/release.mjs newer
+
       - name: Check the release source
         if: steps.release.outputs.tagged == 'false'
         env:

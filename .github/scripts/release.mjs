@@ -2,6 +2,7 @@
 // Release checks for GitHub Actions. Run from the repository root:
 //   node .github/scripts/release.mjs check   Release PR into main (needs HEAD_BRANCH and origin/main).
 //   node .github/scripts/release.mjs plan    Prints version and tagged for $GITHUB_OUTPUT.
+//   node .github/scripts/release.mjs newer   The version is greater than the one at PREVIOUS_SHA.
 //   node .github/scripts/release.mjs notes   Prints the changelog entry of the current version.
 
 import { execFileSync } from 'node:child_process';
@@ -87,6 +88,24 @@ function consistencyErrors({ plugin, packageJson, changelog, changelogText }) {
 	return errors;
 }
 
+function olderErrors(version, ref, where) {
+	let source;
+
+	try {
+		source = git('show', `${ref}:eightshift-forms.php`);
+	} catch {
+		return [`${ref}: eightshift-forms.php could not be read, so the version can't be compared.`];
+	}
+
+	const previous = pluginVersion(source);
+
+	if (!previous || !RELEASE.test(previous)) {
+		return [`${ref}: the plugin header "Version" (${previous ?? 'missing'}) is not a MAJOR.MINOR.PATCH version.`];
+	}
+
+	return compareVersions(version, previous) > 0 ? [] : [`The version ${version} must be greater than ${previous} ${where}.`];
+}
+
 function check() {
 	const versions = readVersions();
 	const errors = consistencyErrors(versions);
@@ -98,13 +117,7 @@ function check() {
 			errors.push(`The branch is ${branch}; a release of ${plugin} comes from release/${plugin}.`);
 		}
 
-		const mainVersion = pluginVersion(git('show', 'origin/main:eightshift-forms.php'));
-
-		if (!mainVersion || !RELEASE.test(mainVersion)) {
-			errors.push(`origin/main: the plugin header "Version" (${mainVersion ?? 'missing'}) is not a MAJOR.MINOR.PATCH version.`);
-		} else if (compareVersions(plugin, mainVersion) <= 0) {
-			errors.push(`The version ${plugin} must be greater than ${mainVersion} on main.`);
-		}
+		errors.push(...olderErrors(plugin, 'origin/main', 'on main'));
 
 		if (tagExists(plugin)) {
 			errors.push(`The tag ${plugin} already exists.`);
@@ -138,17 +151,37 @@ function plan() {
 	console.log(`tagged=${tagExists(versions.plugin)}`);
 }
 
+function newer() {
+	const { plugin } = readVersions();
+	const previousSha = process.env.PREVIOUS_SHA ?? '';
+
+	if (!/^[0-9a-f]{40}$/.test(previousSha)) {
+		console.error(`::error::PREVIOUS_SHA (${previousSha || 'missing'}) is not a commit SHA.`);
+		process.exit(1);
+	}
+
+	const errors = olderErrors(plugin, previousSha, 'before this push');
+
+	for (const error of errors) {
+		console.error(`::error::${error}`);
+	}
+
+	if (errors.length > 0) {
+		process.exit(1);
+	}
+}
+
 function notes() {
 	const { plugin, changelogText } = readVersions();
 
 	process.stdout.write(`${changelogEntry(changelogText, plugin)}\n`);
 }
 
-const commands = { check, plan, notes };
+const commands = { check, plan, newer, notes };
 const command = commands[process.argv[2]];
 
 if (!command) {
-	console.error('Usage: node .github/scripts/release.mjs <check|plan|notes>');
+	console.error('Usage: node .github/scripts/release.mjs <check|plan|newer|notes>');
 	process.exit(2);
 }
 
