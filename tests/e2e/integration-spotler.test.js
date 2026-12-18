@@ -142,6 +142,51 @@ test.describe('Spotler Mail+ integration tests', () => {
 		});
 	});
 
+	test('rejects set bits that are not exact integers', async ({ page, request }) => {
+		await openUrl(page, URL);
+		await fillValidSubscription(page);
+
+		await page.route(`**${SUBMIT_URL}`, async (route) => {
+			const submitRequest = route.request();
+			const boundary = submitRequest.headers()['content-type'].split('boundary=')[1];
+			const parts = parseMultipart(submitRequest.postData(), boundary);
+
+			const forged = parts.map((part) =>
+				part.name === 'interests[0]' ? { ...part, value: { ...part.value, value: '1e0', innerName: '1e0' } } : part
+			);
+
+			forged.push({ name: 'interests[9]', value: { ...parts.find(({ name }) => name === 'interests[0]').value, value: '1.5', innerName: '1.5' } });
+
+			await route.continue({ postData: buildMultipart(forged, boundary) });
+		});
+
+		const { responseData } = await submitFormAction(page, SUBMIT_URL);
+
+		expect(responseData.status).toBe('success');
+
+		const subscribeCalls = getSubscribeCalls(await getMockLog(request));
+
+		expect(subscribeCalls).toHaveLength(1);
+		expect(subscribeCalls[0].body.properties.interests).toBeUndefined();
+		expect(subscribeCalls[0].body.properties.newsletters).toEqual([{ bit: 1, enabled: true }]);
+	});
+
+	test('requests the contact properties once on a cold cache', async ({ page, request }) => {
+		await openUrl(page, URL);
+		await fillValidSubscription(page);
+
+		// The page render may have warmed the cache already, so start cold right before the submit.
+		await resetMock(request);
+
+		const { responseData } = await submitFormAction(page, SUBMIT_URL);
+
+		expect(responseData.status).toBe('success');
+
+		const propertiesCalls = (await getMockLog(request)).filter((entry) => entry.path.endsWith('/contact/properties/list'));
+
+		expect(propertiesCalls).toHaveLength(1);
+	});
+
 	test('shows the e-mail error when Mail+ rejects the address', async ({ page, request }) => {
 		await openUrl(page, URL);
 		await fillValidSubscription(page, 'rejected@example.com');

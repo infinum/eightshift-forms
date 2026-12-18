@@ -50,6 +50,21 @@ class SpotlerClient implements ClientInterface
 	 */
 	public function getItems(bool $hideUpdateTime = true): array
 	{
+		$properties = [];
+
+		return $this->loadItems($hideUpdateTime, $properties);
+	}
+
+	/**
+	 * Return items and expose the property list when it was fetched while building them.
+	 *
+	 * @param bool $hideUpdateTime Determine if update time will be in the output or not.
+	 * @param array<int, array<string, mixed>> $properties Filled with the fetched property list on a cold cache, untouched otherwise.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function loadItems(bool $hideUpdateTime, array &$properties): array
+	{
 		$output = \get_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME) ?: []; // phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
 
 		// Prevent cache.
@@ -130,7 +145,8 @@ class SpotlerClient implements ClientInterface
 	 */
 	public function getItem(string $itemId): array
 	{
-		$output = $this->getItems(false);
+		$properties = [];
+		$output = $this->loadItems(false, $properties);
 
 		if (!isset($output[$itemId])) {
 			return [];
@@ -138,7 +154,8 @@ class SpotlerClient implements ClientInterface
 
 		// Check if properties are cached on the item.
 		if (!$output[$itemId]['fields']) {
-			$properties = $this->getSpotlerProperties();
+			// Cold cache already fetched them while building the items.
+			$properties = $properties ?: $this->getSpotlerProperties(); // phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
 
 			if ($properties !== []) {
 				$output[$itemId]['fields'] = $properties;
@@ -212,7 +229,7 @@ class SpotlerClient implements ClientInterface
 			$itemId = \apply_filters($filterName, $itemId, $body, $formId) ?? $itemId;
 		}
 
-		// The selected permission comes only from the server-side item, never from the request.
+		// The selected permission comes from the saved item or the prePostId filter, never from the request.
 		$itemIdExploded = \explode(Config::DELIMITER, (string) $itemId);
 		$permissionProperty = $itemIdExploded[0] ?? '';
 		$permissionBit = $itemIdExploded[1] ?? '';
@@ -532,7 +549,8 @@ class SpotlerClient implements ClientInterface
 				$bits = [];
 
 				foreach ((array) $value as $bit) {
-					if (\is_numeric($bit) && \in_array((int) $bit, $allowedBits, true)) {
+					// Exact integers only: (int) would turn `1.5` or `1e0` into a valid bit.
+					if ((\is_int($bit) || \is_string($bit)) && \filter_var($bit, \FILTER_VALIDATE_INT) !== false && \in_array((int) $bit, $allowedBits, true)) {
 						$bits[(int) $bit] = [
 							'bit' => (int) $bit,
 							'enabled' => true,

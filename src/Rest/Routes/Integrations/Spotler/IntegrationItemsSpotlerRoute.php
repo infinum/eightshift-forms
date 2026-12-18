@@ -99,7 +99,7 @@ class IntegrationItemsSpotlerRoute extends AbstractSimpleFormSubmit
 	protected function submitAction(array $params): array
 	{
 		// Check if global settings is valid.
-		if (!\apply_filters(SettingsSpotler::FILTER_SETTINGS_GLOBAL_NAME, false)) {
+		if (!\apply_filters(SettingsSpotler::FILTER_SETTINGS_GLOBAL_IS_VALID_NAME, false)) {
 			// phpcs:disable Eightshift.Security.HelpersEscape.ExceptionNotEscaped
 			throw new BadRequestException(
 				Labels::getLabel(Labels::LABEL_SETTINGS_GLOBAL_NOT_CONFIGURED),

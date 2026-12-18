@@ -65,7 +65,8 @@ class Spotler extends AbstractFormBuilder implements MapperInterface, ServiceInt
 		// Get fields.
 		$item = $this->spotlerClient->getItem($itemId);
 
-		if ($item === []) {
+		// The property list always contains e-mail, so no fields means the properties failed to load and submit would fail too.
+		if (empty($item['fields'])) {
 			return $output;
 		}
 
