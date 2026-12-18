@@ -11,6 +11,8 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
+  # Without this a newer push replaces a pending run, which can be the only run that sees a merged release.
+  queue: max
 
 jobs:
   publish:

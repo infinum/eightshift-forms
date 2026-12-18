@@ -29,7 +29,7 @@ Mail+ REST API (`https://restapi.mailplus.nl/integrationservice`, Swagger at `/a
 ## Constraints
 - No change to the behaviour of existing integrations, the shared abstract classes, or the public filter names that exist today.
 - New public filters follow the `es_forms_` / `integrations/<name>/...` naming already used and are registered in `Filters.php::ALL`.
-- Credentials come from the global settings or the `ES_API_KEY_SPOTLER` and `ES_API_SECRET_SPOTLER` constants. Neither value is ever output, logged, or sent to the browser.
+- Credentials come from the global settings or the `ES_API_KEY_SPOTLER` and `ES_API_SECRET_SPOTLER` constants. Neither value is logged. A value saved in the settings is never sent back to the browser; a constant-defined value is shown masked, with its last three characters visible when it has six or more characters.
 - `strict_types=1`, inputs sanitized, outputs escaped. Tailwind classes use the `esf:` prefix.
 - No new Composer or npm dependency; OAuth 1.0a signing is implemented in the client.
 - Submitted data is untrusted. Only fields that are in the form and known to Mail+ are sent, types come from the cached property list, set bits must be entries of their property and come from visible fields, and the selected permission comes only from the block's item, so a crafted request cannot opt a contact into permissions the editor did not expose.
