@@ -241,11 +241,34 @@ final class SettingsOutputHelpers
 			);
 		}
 
+		// Saved credentials are never sent back to the browser. An empty submit keeps the saved value.
+		$hasSavedValue = $value !== '' && $value !== '0';
+
+		// Stops password managers from filling the admin's login password, which a save would store as the API key.
+		$passwordAttrs = ['autocomplete' => 'new-password'];
+
+		if ($hasSavedValue) {
+			$savedHint = \__('A value is saved. Leave blank to keep it, or enter a new value to replace it.', 'eightshift-forms');
+
+			return \array_merge(
+				$general,
+				[
+					'inputType' => 'password',
+					'inputAttrs' => $passwordAttrs,
+					'inputValue' => '',
+					'inputIsRequired' => false,
+					'inputPlaceholder' => $savedHint,
+					'inputFieldHelp' => "{$options['help']}{$help}<br/><br/>{$savedHint}",
+				]
+			);
+		}
+
 		return \array_merge(
 			$general,
 			[
 				'inputType' => 'password',
-				'inputValue' => $value,
+				'inputAttrs' => $passwordAttrs,
+				'inputValue' => '',
 			]
 		);
 	}
