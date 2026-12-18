@@ -659,15 +659,15 @@ class SpotlerClient implements ClientInterface
 			}
 
 			if ($type === 'int') {
-				$number = \is_numeric($value) ? (float) $value : \NAN;
+				// Exact integers only: a float round trip would accept `1.0000000000000001` and shift values above 2^53.
+				$number = \is_int($value) || \is_string($value) ? \filter_var($value, \FILTER_VALIDATE_INT) : false;
 
-				// (int) would silently turn `1.5` into `1`.
-				if (!\is_finite($number) || \floor($number) !== $number) {
+				if ($number === false) {
 					$fieldErrors[$name] = Labels::getLabel(Labels::LABEL_VALIDATION_NUMBER, $formId);
 					continue;
 				}
 
-				$output[$name] = (int) $number;
+				$output[$name] = $number;
 				continue;
 			}
 
