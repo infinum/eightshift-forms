@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Release checks for GitHub Actions. Run from the repository root:
 //   node .github/scripts/release.mjs check   Release PR into main (needs HEAD_BRANCH and origin/main).
-//   node .github/scripts/release.mjs plan    Prints version, tagged and prerelease for $GITHUB_OUTPUT.
+//   node .github/scripts/release.mjs plan    Prints version and tagged for $GITHUB_OUTPUT.
 //   node .github/scripts/release.mjs notes   Prints the changelog entry of the current version.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const REPOSITORY = 'infinum/eightshift-forms';
-const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
+const RELEASE = /^(\d+)\.(\d+)\.(\d+)$/;
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
@@ -26,8 +26,8 @@ function readVersions() {
 }
 
 function compareVersions(a, b) {
-	const [, ...pa] = a.match(SEMVER);
-	const [, ...pb] = b.match(SEMVER);
+	const [, ...pa] = a.match(RELEASE);
+	const [, ...pb] = b.match(RELEASE);
 
 	for (let i = 0; i < 3; i++) {
 		const diff = Number(pa[i]) - Number(pb[i]);
@@ -37,38 +37,7 @@ function compareVersions(a, b) {
 		}
 	}
 
-	// A prerelease sorts before its release (SemVer 2.0.0, section 11).
-	if (pa[3] === pb[3]) {
-		return 0;
-	}
-
-	if (!pa[3] || !pb[3]) {
-		return pa[3] ? -1 : 1;
-	}
-
-	const ia = pa[3].split('.');
-	const ib = pb[3].split('.');
-
-	for (let i = 0; i < Math.min(ia.length, ib.length); i++) {
-		if (ia[i] === ib[i]) {
-			continue;
-		}
-
-		const na = /^\d+$/.test(ia[i]);
-		const nb = /^\d+$/.test(ib[i]);
-
-		if (na && nb) {
-			return Math.sign(Number(ia[i]) - Number(ib[i]));
-		}
-
-		if (na !== nb) {
-			return na ? -1 : 1;
-		}
-
-		return ia[i] < ib[i] ? -1 : 1;
-	}
-
-	return Math.sign(ia.length - ib.length);
+	return 0;
 }
 
 function changelogEntry(changelog, version) {
@@ -90,8 +59,12 @@ function tagExists(version) {
 function consistencyErrors({ plugin, packageJson, changelog, changelogText }) {
 	const errors = [];
 
-	if (!plugin || !SEMVER.test(plugin)) {
-		errors.push(`eightshift-forms.php: the plugin header "Version" (${plugin ?? 'missing'}) is not a SemVer version.`);
+	if (!plugin || !RELEASE.test(plugin)) {
+		errors.push(
+			plugin?.includes('-')
+				? `eightshift-forms.php: the plugin header "Version" is the prerelease ${plugin}. Prereleases are tagged from the release branch; main takes final versions only.`
+				: `eightshift-forms.php: the plugin header "Version" (${plugin ?? 'missing'}) is not a MAJOR.MINOR.PATCH version.`,
+		);
 		return errors;
 	}
 
@@ -127,8 +100,8 @@ function check() {
 
 		const mainVersion = pluginVersion(git('show', 'origin/main:eightshift-forms.php'));
 
-		if (!mainVersion || !SEMVER.test(mainVersion)) {
-			errors.push(`origin/main: the plugin header "Version" (${mainVersion ?? 'missing'}) is not a SemVer version.`);
+		if (!mainVersion || !RELEASE.test(mainVersion)) {
+			errors.push(`origin/main: the plugin header "Version" (${mainVersion ?? 'missing'}) is not a MAJOR.MINOR.PATCH version.`);
 		} else if (compareVersions(plugin, mainVersion) <= 0) {
 			errors.push(`The version ${plugin} must be greater than ${mainVersion} on main.`);
 		}
@@ -163,7 +136,6 @@ function plan() {
 
 	console.log(`version=${versions.plugin}`);
 	console.log(`tagged=${tagExists(versions.plugin)}`);
-	console.log(`prerelease=${versions.plugin.includes('-')}`);
 }
 
 function notes() {

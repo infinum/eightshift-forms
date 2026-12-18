@@ -23,7 +23,9 @@ Maintainers release a version in these steps:
    - the version is greater than the one on `main`;
    - the changelog entry is not empty and has its compare link;
    - no tag of that version exists yet.
-4. Merge the pull request. The **Release publish** workflow tags the merge commit with the version and publishes the GitHub release, with the changelog entry as its notes. A version such as `11.2.0-beta.1` is published as a prerelease. The **Bundle release** workflow then attaches the plugin zips. Don't create the tag or the release by hand. A new version that reaches `main` from any other branch fails the workflow and publishes nothing.
+4. Merge the pull request. The **Release publish** workflow tags the merge commit with the version and publishes the GitHub release, with the changelog entry as its notes. The **Bundle release** workflow then attaches the plugin zips. Don't create a final release by hand. A new version that reaches `main` from any other branch fails the workflow and publishes nothing.
+
+Prereleases don't go through `main`. Publish them by hand from the release branch while the plugin header keeps the final version, for instance `gh release create 11.2.0-beta.1 --target release/11.2.0 --title 11.2.0-beta.1 --prerelease`. The **Bundle release** workflow attaches the zips to them as well. The Release check fails if the plugin header of a release pull request is a prerelease version.
 
 ## Integration testing
 

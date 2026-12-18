@@ -49,16 +49,10 @@ jobs:
           # bundle-release.yml would never attach the plugin zips.
           GH_TOKEN: ${{ secrets.WORDPRESS_GH_ACTIONS }}
           VERSION: ${{ steps.release.outputs.version }}
-          PRERELEASE: ${{ steps.release.outputs.prerelease }}
         run: |
           node .github/scripts/release.mjs notes > "$RUNNER_TEMP/release-notes.md"
-          flags=()
-          if [ "$PRERELEASE" = true ]; then
-            flags+=(--prerelease)
-          fi
           gh release create "$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            "${flags[@]}"
+            --notes-file "$RUNNER_TEMP/release-notes.md"
