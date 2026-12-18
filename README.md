@@ -70,6 +70,7 @@ Setting up custom test environment:
 2. Install the Eightshift Forms plugin.
 3. Check the `options` for the forms set in the `tests/e2e/playground/playground.json` file.
 4. Import the dataset from the `tests/e2e/playground/dataset.xml` file, make sure you have a clean installation before importing the dataset as the page/forms ID increments remains the same as in the dataset.
+5. For the Spotler tests, load the Mail+ mock as a must-use plugin (`wp-content/mu-plugins/spotler-mail-plus-mock.php` requiring `tests/e2e/playground/mocks/spotler-mail-plus.php`, as the `writeFile` step in `playground.json` does) and define the `ES_API_KEY_SPOTLER` and `ES_API_SECRET_SPOTLER` constants from the `constants` section of `playground.json`. The mock answers the Mail+ API in place of the real one and registers the `/wp-json/es-e2e/v1/spotler-mock` routes the tests use.
 6. Run `ES_URL=https://<test-environment>/ bun run test:e2e:ui` to run the tests.
 
 Available environment variables:
