@@ -17,6 +17,7 @@ use EightshiftForms\Integrations\Greenhouse\SettingsGreenhouse;
 use EightshiftForms\Integrations\Hubspot\SettingsHubspot;
 use EightshiftForms\Integrations\Mailchimp\SettingsMailchimp;
 use EightshiftForms\Integrations\Mailerlite\SettingsMailerlite;
+use EightshiftForms\Integrations\Spotler\SettingsSpotler;
 use EightshiftForms\Integrations\ActiveCampaign\SettingsActiveCampaign;
 use EightshiftForms\Integrations\Airtable\SettingsAirtable;
 use EightshiftForms\Integrations\Moments\SettingsMoments;
@@ -234,6 +235,15 @@ final class Filters
 					'beforeSuccessResponse',
 					'afterCustomResultOutputProcess',
 				],
+				SettingsSpotler::SETTINGS_TYPE_KEY => [
+					'data',
+					'order',
+					'prePostId',
+					'overridePostRequest',
+					'prePostParams',
+					'beforeSuccessResponse',
+					'afterCustomResultOutputProcess',
+				],
 				SettingsGoodbits::SETTINGS_TYPE_KEY => [
 					'data',
 					'order',
@@ -393,6 +403,9 @@ final class Filters
 				SettingsMailerlite::SETTINGS_TYPE_KEY => [
 					'submitSuccess',
 				],
+				SettingsSpotler::SETTINGS_TYPE_KEY => [
+					'submitSuccess',
+				],
 				SettingsGoodbits::SETTINGS_TYPE_KEY => [
 					'submitSuccess',
 				],
@@ -479,6 +492,10 @@ final class Filters
 
 			SettingsMailerlite::SETTINGS_MAILERLITE_USE_KEY,
 			SettingsMailerlite::SETTINGS_MAILERLITE_API_KEY_KEY,
+
+			SettingsSpotler::SETTINGS_SPOTLER_USE_KEY,
+			SettingsSpotler::SETTINGS_SPOTLER_API_KEY_KEY,
+			SettingsSpotler::SETTINGS_SPOTLER_API_SECRET_KEY,
 
 			SettingsGoodbits::SETTINGS_GOODBITS_USE_KEY,
 			SettingsGoodbits::SETTINGS_GOODBITS_API_KEY_KEY,

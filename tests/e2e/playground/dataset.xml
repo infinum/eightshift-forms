@@ -462,6 +462,74 @@ Commenter avatars come from <a href="https://gravatar.com/" rel="nofollow ugc">G
 		<wp:post_password><![CDATA[]]></wp:post_password>
 		<wp:is_sticky>0</wp:is_sticky>
 														</item>
+					<item>
+		<title><![CDATA[integration-spotler]]></title>
+		<link>http://127.0.0.1:9400/eightshift-forms/integration-spotler/</link>
+		<pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">http://127.0.0.1:9400/?post_type=eightshift-forms&#038;p=30</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:eightshift-forms/form-selector -->
+<!-- wp:eightshift-forms/spotler {"spotlerIntegrationId":"newsletters\u002d\u002d-1"} -->
+<!-- wp:eightshift-forms/input {"inputInputFieldLabel":"Email","inputInputName":"email","inputInputType":"email","inputInputIsRequired":true,"inputInputTracking":"email","inputInputIsEmail":true,"inputInputDisabledOptions":["inputInputName","inputInputIsRequired","inputInputIsEmail"]} /-->
+
+<!-- wp:eightshift-forms/input {"inputInputFieldLabel":"First name","inputInputName":"firstName","inputInputTracking":"firstName","inputInputDisabledOptions":["inputInputName","inputInputType"],"inputInputSyncAttrsSkip":["inputInputFieldHidden"]} /-->
+
+<!-- wp:eightshift-forms/input {"inputInputFieldLabel":"Age","inputInputFieldHidden":true,"inputInputName":"age","inputInputType":"number","inputInputTracking":"age","inputInputIsNumber":true,"inputInputDisabledOptions":["inputInputName","inputInputType","inputInputIsNumber"],"inputInputSyncAttrsSkip":["inputInputFieldHidden"]} /-->
+
+<!-- wp:eightshift-forms/checkboxes {"checkboxesCheckboxesFieldLabel":"Interests","checkboxesCheckboxesName":"interests","checkboxesCheckboxesDisabledOptions":["checkboxesCheckboxesName"],"checkboxesCheckboxesSyncAttrsSkip":["checkboxesCheckboxesFieldHidden"]} -->
+<!-- wp:eightshift-forms/checkbox {"checkboxCheckboxLabel":"Gold","checkboxCheckboxValue":"1","checkboxCheckboxTracking":"interests","checkboxCheckboxDisabledOptions":["checkboxCheckboxValue"]} /-->
+
+<!-- wp:eightshift-forms/checkbox {"checkboxCheckboxLabel":"Silver","checkboxCheckboxValue":"2","checkboxCheckboxTracking":"interests","checkboxCheckboxDisabledOptions":["checkboxCheckboxValue"]} /-->
+<!-- /wp:eightshift-forms/checkboxes -->
+
+<!-- wp:eightshift-forms/checkboxes {"checkboxesCheckboxesFieldLabel":"Other lists","checkboxesCheckboxesFieldHidden":true,"checkboxesCheckboxesName":"otherLists","checkboxesCheckboxesDisabledOptions":["checkboxesCheckboxesName"],"checkboxesCheckboxesSyncAttrsSkip":["checkboxesCheckboxesFieldHidden"]} -->
+<!-- wp:eightshift-forms/checkbox {"checkboxCheckboxLabel":"Partners","checkboxCheckboxValue":"1","checkboxCheckboxTracking":"otherLists","checkboxCheckboxDisabledOptions":["checkboxCheckboxValue"]} /-->
+<!-- /wp:eightshift-forms/checkboxes -->
+
+<!-- wp:eightshift-forms/submit {"submitSubmitName":"submit","submitSubmitDisabledOptions":["submitSubmitName"]} /-->
+<!-- /wp:eightshift-forms/spotler -->
+<!-- /wp:eightshift-forms/form-selector -->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>30</wp:post_id>
+		<wp:post_date><![CDATA[2026-12-17 12:00:00]]></wp:post_date>
+		<wp:post_date_gmt><![CDATA[2026-12-17 12:00:00]]></wp:post_date_gmt>
+		<wp:post_modified><![CDATA[2026-12-17 12:00:00]]></wp:post_modified>
+		<wp:post_modified_gmt><![CDATA[2026-12-17 12:00:00]]></wp:post_modified_gmt>
+		<wp:comment_status><![CDATA[closed]]></wp:comment_status>
+		<wp:ping_status><![CDATA[closed]]></wp:ping_status>
+		<wp:post_name><![CDATA[integration-spotler]]></wp:post_name>
+		<wp:status><![CDATA[publish]]></wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type><![CDATA[eightshift-forms]]></wp:post_type>
+		<wp:post_password><![CDATA[]]></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+		</item>
+					<item>
+		<title><![CDATA[integration-spotler]]></title>
+		<link>http://127.0.0.1:9400/integration-spotler/</link>
+		<pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">http://127.0.0.1:9400/?page_id=31</guid>
+		<description></description>
+		<content:encoded><![CDATA[<!-- wp:eightshift-forms/forms {"formsFormPostId":"30","formsFormPostIdRaw":{"id":30,"label":"integration-spotler","value":30,"metadata":"spotler"}} /-->]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>31</wp:post_id>
+		<wp:post_date><![CDATA[2026-12-17 12:00:00]]></wp:post_date>
+		<wp:post_date_gmt><![CDATA[2026-12-17 12:00:00]]></wp:post_date_gmt>
+		<wp:post_modified><![CDATA[2026-12-17 12:00:00]]></wp:post_modified>
+		<wp:post_modified_gmt><![CDATA[2026-12-17 12:00:00]]></wp:post_modified_gmt>
+		<wp:comment_status><![CDATA[closed]]></wp:comment_status>
+		<wp:ping_status><![CDATA[closed]]></wp:ping_status>
+		<wp:post_name><![CDATA[integration-spotler]]></wp:post_name>
+		<wp:status><![CDATA[publish]]></wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type><![CDATA[page]]></wp:post_type>
+		<wp:post_password><![CDATA[]]></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+		</item>
 				</channel>
 </rss>
 	
