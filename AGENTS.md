@@ -38,7 +38,8 @@ Anything in `.gitignore` is build output. Never edit.
 
 - **Git Flow.** Features off `main` (`feature/<thing>`), released via `release/<N>` merged into `main`.
 - **Version lives in two files.** Bump both: `eightshift-forms.php` plugin header AND `package.json`. SemVer.
-- **CHANGELOG.md** ([Keep a Changelog](https://keepachangelog.com/) format) updates with the version bump, never separately.
+- **CHANGELOG.md** ([Keep a Changelog](https://keepachangelog.com/) format) updates with the version bump, never separately. The new entry needs its compare link at the bottom.
+- **Release PRs are checked, merges publish.** `release-check.yml` fails a `release/<N>` PR into `main` when the versions, changelog entry or branch name disagree. Merging it runs `release-publish.yml`, which tags the version and publishes the GitHub release; never tag or release by hand. Steps: `.github/CONTRIBUTING.md`.
 - CI runs PHPStan + PHPCS + JS/CSS lint on every PR (PHP 8.4 only).
 
 ## Linting

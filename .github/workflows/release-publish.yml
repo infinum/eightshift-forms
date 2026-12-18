@@ -1,0 +1,49 @@
+name: Release publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Tag and publish the release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # Tags decide whether this version is already released.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Read the release version
+        id: release
+        run: node .github/scripts/release.mjs plan >> "$GITHUB_OUTPUT"
+
+      - name: Publish the release
+        if: steps.release.outputs.tagged == 'false'
+        env:
+          # A release made with GITHUB_TOKEN does not start other workflows, so
+          # bundle-release.yml would never attach the plugin zips.
+          GH_TOKEN: ${{ secrets.WORDPRESS_GH_ACTIONS }}
+          VERSION: ${{ steps.release.outputs.version }}
+          PRERELEASE: ${{ steps.release.outputs.prerelease }}
+        run: |
+          node .github/scripts/release.mjs notes > "$RUNNER_TEMP/release-notes.md"
+          flags=()
+          if [ "$PRERELEASE" = true ]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "${flags[@]}"
