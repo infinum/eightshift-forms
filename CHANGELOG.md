@@ -10,10 +10,6 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 - Added the Spotler Mail+ integration for newsletter signups. Each form subscribes contacts to one Mail+ permission, and its fields are built from the account's contact properties. Set the consumer key and secret in the Spotler Mail+ global settings or with the `ES_API_KEY_SPOTLER` and `ES_API_SECRET_SPOTLER` constants.
 
-### Fixed
-
-- A form submission skipped by the "Deactivate integration" setting now always goes to the fallback email when fallback is enabled, even if the integration's success logging flag is off.
-
 ## [11.0.0]
 
 ### Changed
