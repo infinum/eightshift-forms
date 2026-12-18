@@ -39,6 +39,11 @@ class SpotlerClient implements ClientInterface
 	public const CACHE_SPOTLER_ITEMS_TRANSIENT_NAME = 'es_spotler_items_cache';
 
 	/**
+	 * Cache entry holding the hash of the consumer key the items were fetched with.
+	 */
+	private const string CACHE_ACCOUNT_KEY = 'spotlerAccount';
+
+	/**
 	 * Return items.
 	 *
 	 * Every entry of every `set` property is one item. Item ID is built from the property name
@@ -52,7 +57,11 @@ class SpotlerClient implements ClientInterface
 	{
 		$properties = [];
 
-		return $this->loadItems($hideUpdateTime, $properties);
+		$output = $this->loadItems($hideUpdateTime, $properties);
+
+		unset($output[self::CACHE_ACCOUNT_KEY]);
+
+		return $output;
 	}
 
 	/**
@@ -67,8 +76,11 @@ class SpotlerClient implements ClientInterface
 	{
 		$output = \get_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME) ?: []; // phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
 
+		// Constant credentials change without a settings save, so items of another account must not be reused.
+		$account = \hash('sha256', $this->getApiKey());
+
 		// Prevent cache.
-		if (DeveloperHelpers::isDeveloperSkipCacheActive()) {
+		if (DeveloperHelpers::isDeveloperSkipCacheActive() || ($output[self::CACHE_ACCOUNT_KEY] ?? '') !== $account) {
 			$output = [];
 		}
 
@@ -124,6 +136,7 @@ class SpotlerClient implements ClientInterface
 					'id' => ClientInterface::TRANSIENT_STORED_TIME,
 					'title' => \current_datetime()->format('Y-m-d H:i:s'),
 				];
+				$output[self::CACHE_ACCOUNT_KEY] = $account;
 
 				\set_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME, $output, SettingsCache::CACHE_TRANSIENTS_TIMES['integration']);
 			}
@@ -272,8 +285,10 @@ class SpotlerClient implements ClientInterface
 			return ApiHelpers::getIntegrationSuccessInternalOutput($details);
 		}
 
-		$details[Config::IARD_VALIDATION] = $this->getFieldsErrors($body);
-		$details[Config::IARD_MSG] = $this->getErrorMsg($body);
+		$errorBody = \is_array($body) ? $body : [];
+
+		$details[Config::IARD_VALIDATION] = $this->getFieldsErrors($errorBody);
+		$details[Config::IARD_MSG] = $this->getErrorMsg($errorBody);
 
 		// Output error.
 		return ApiHelpers::getIntegrationErrorInternalOutput($details);
