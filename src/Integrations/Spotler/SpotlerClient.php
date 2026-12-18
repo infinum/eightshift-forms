@@ -44,6 +44,11 @@ class SpotlerClient implements ClientInterface
 	private const string CACHE_ACCOUNT_KEY = 'spotlerAccount';
 
 	/**
+	 * Cache entry holding the property list the items were built from, so items and their fields come from one response.
+	 */
+	private const string CACHE_PROPERTIES_KEY = 'spotlerProperties';
+
+	/**
 	 * Return items.
 	 *
 	 * Every entry of every `set` property is one item. Item ID is built from the property name
@@ -55,24 +60,21 @@ class SpotlerClient implements ClientInterface
 	 */
 	public function getItems(bool $hideUpdateTime = true): array
 	{
-		$properties = [];
+		$output = $this->loadItems($hideUpdateTime);
 
-		$output = $this->loadItems($hideUpdateTime, $properties);
-
-		unset($output[self::CACHE_ACCOUNT_KEY]);
+		unset($output[self::CACHE_ACCOUNT_KEY], $output[self::CACHE_PROPERTIES_KEY]);
 
 		return $output;
 	}
 
 	/**
-	 * Return items and expose the property list when it was fetched while building them.
+	 * Return cached items, together with the internal cache entries.
 	 *
 	 * @param bool $hideUpdateTime Determine if update time will be in the output or not.
-	 * @param array<int, array<string, mixed>> $properties Filled with the fetched property list on a cold cache, untouched otherwise.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function loadItems(bool $hideUpdateTime, array &$properties): array
+	private function loadItems(bool $hideUpdateTime): array
 	{
 		$output = \get_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME) ?: []; // phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
 
@@ -80,7 +82,11 @@ class SpotlerClient implements ClientInterface
 		$account = \hash('sha256', $this->getApiKey());
 
 		// Prevent cache.
-		if (DeveloperHelpers::isDeveloperSkipCacheActive() || ($output[self::CACHE_ACCOUNT_KEY] ?? '') !== $account) {
+		if (
+			DeveloperHelpers::isDeveloperSkipCacheActive() ||
+			($output[self::CACHE_ACCOUNT_KEY] ?? '') !== $account ||
+			!isset($output[self::CACHE_PROPERTIES_KEY])
+		) {
 			$output = [];
 		}
 
@@ -113,10 +119,6 @@ class SpotlerClient implements ClientInterface
 				);
 
 				foreach ($entries as $entry) {
-					if (!isset($entry['bit'])) {
-						continue;
-					}
-
 					$bit = (int) $entry['bit'];
 					$id = $propertyName . Config::DELIMITER . $bit;
 					$entryLabel = (string) (($entry['description'] ?? '') ?: $bit);
@@ -137,6 +139,7 @@ class SpotlerClient implements ClientInterface
 					'title' => \current_datetime()->format('Y-m-d H:i:s'),
 				];
 				$output[self::CACHE_ACCOUNT_KEY] = $account;
+				$output[self::CACHE_PROPERTIES_KEY] = $properties;
 
 				\set_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME, $output, SettingsCache::CACHE_TRANSIENTS_TIMES['integration']);
 			}
@@ -158,24 +161,18 @@ class SpotlerClient implements ClientInterface
 	 */
 	public function getItem(string $itemId): array
 	{
-		$properties = [];
-		$output = $this->loadItems(false, $properties);
+		$output = $this->loadItems(false);
+
+		// Items and their fields are read from the same cached response and never written back.
+		$properties = $output[self::CACHE_PROPERTIES_KEY] ?? [];
+
+		unset($output[self::CACHE_ACCOUNT_KEY], $output[self::CACHE_PROPERTIES_KEY]);
 
 		if (!isset($output[$itemId])) {
 			return [];
 		}
 
-		// Check if properties are cached on the item.
-		if (!$output[$itemId]['fields']) {
-			// Cold cache already fetched them while building the items.
-			$properties = $properties ?: $this->getSpotlerProperties(); // phpcs:ignore WordPress.PHP.DisallowShortTernary.Found
-
-			if ($properties !== []) {
-				$output[$itemId]['fields'] = $properties;
-
-				\set_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME, $output, SettingsCache::CACHE_TRANSIENTS_TIMES['integration']);
-			}
-		}
+		$output[$itemId]['fields'] = $properties;
 
 		return $output[$itemId];
 	}
@@ -213,29 +210,40 @@ class SpotlerClient implements ClientInterface
 
 		// Without the property list every submitted field would be dropped, so fail instead of subscribing only the e-mail.
 		if ($properties === []) {
-			$details = ApiHelpers::getIntegrationApiResponseDetails(
-				SettingsSpotler::SETTINGS_TYPE_KEY,
-				new WP_Error('spotler_properties_unavailable', 'Spotler Mail+ contact properties are unavailable.'),
-				self::BASE_URL . '/contact/properties/list',
-				$params,
-				$files,
+			return $this->getErrorOutput(
+				$formDetails,
 				$itemId,
-				$formId
+				self::BASE_URL . '/contact/properties/list',
+				new WP_Error('spotler_properties_unavailable', 'Spotler Mail+ contact properties are unavailable.'),
+				Labels::LABEL_SPOTLER_INTEGRATION_ERROR
 			);
-
-			$details[Config::IARD_MSG] = Labels::LABEL_SPOTLER_INTEGRATION_ERROR;
-
-			return ApiHelpers::getIntegrationErrorInternalOutput($details);
 		}
+
+		$fieldErrors = [];
 
 		$body = [
 			'properties' => $this->prepareParams(
 				$params,
 				$properties,
 				$this->getFormFieldsVisibility($formDetails[Config::FD_FIELDS_ONLY] ?? []),
-				(string) ($item['property'] ?? '')
+				(string) ($item['property'] ?? ''),
+				$formId,
+				$fieldErrors
 			),
 		];
+
+		$url = self::BASE_URL . '/subscription/subscribe';
+
+		if ($fieldErrors !== []) {
+			return $this->getErrorOutput(
+				$formDetails,
+				$itemId,
+				$url,
+				new WP_Error('spotler_invalid_fields', 'Spotler Mail+ contact properties have invalid values.'),
+				Labels::LABEL_SPOTLER_BAD_REQUEST_ERROR,
+				$fieldErrors
+			);
+		}
 
 		$filterName = HooksHelpers::getFilterName(['integrations', SettingsSpotler::SETTINGS_TYPE_KEY, 'prePostId']);
 		if (\has_filter($filterName)) {
@@ -247,16 +255,23 @@ class SpotlerClient implements ClientInterface
 		$permissionProperty = $itemIdExploded[0] ?? '';
 		$permissionBit = $itemIdExploded[1] ?? '';
 
-		if ($permissionProperty !== '' && \is_numeric($permissionBit)) {
-			$body['properties'][$permissionProperty] = [
-				[
-					'bit' => (int) $permissionBit,
-					'enabled' => true,
-				],
-			];
+		// Subscribing without the permission would report success for a contact that never opted in.
+		if ($permissionProperty === '' || !\is_numeric($permissionBit)) {
+			return $this->getErrorOutput(
+				$formDetails,
+				(string) $itemId,
+				$url,
+				new WP_Error('spotler_permission_invalid', 'Spotler Mail+ permission is invalid.'),
+				Labels::LABEL_SPOTLER_INTEGRATION_ERROR
+			);
 		}
 
-		$url = self::BASE_URL . '/subscription/subscribe';
+		$body['properties'][$permissionProperty] = [
+			[
+				'bit' => (int) $permissionBit,
+				'enabled' => true,
+			],
+		];
 
 		$response = \wp_remote_post(
 			$url,
@@ -291,6 +306,39 @@ class SpotlerClient implements ClientInterface
 		$details[Config::IARD_MSG] = $this->getErrorMsg($errorBody);
 
 		// Output error.
+		return ApiHelpers::getIntegrationErrorInternalOutput($details);
+	}
+
+	/**
+	 * Build the internal error output for a request that failed before reaching Mail+.
+	 *
+	 * @param array<string, mixed> $formDetails Form details.
+	 * @param string $itemId Effective item ID.
+	 * @param string $url Url the request was meant for.
+	 * @param WP_Error $error Reason, kept in the debug details.
+	 * @param string $label Label of the message shown to the visitor.
+	 * @param array<string, string> $validation Field name => error message.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function getErrorOutput(array $formDetails, string $itemId, string $url, WP_Error $error, string $label, array $validation = []): array
+	{
+		$details = ApiHelpers::getIntegrationApiResponseDetails(
+			SettingsSpotler::SETTINGS_TYPE_KEY,
+			$error,
+			$url,
+			$formDetails[Config::FD_PARAMS],
+			$formDetails[Config::FD_FILES],
+			$itemId,
+			$formDetails[Config::FD_FORM_ID]
+		);
+
+		$details[Config::IARD_MSG] = $label;
+
+		if ($validation !== []) {
+			$details[Config::IARD_VALIDATION] = $validation;
+		}
+
 		return ApiHelpers::getIntegrationErrorInternalOutput($details);
 	}
 
@@ -484,12 +532,31 @@ class SpotlerClient implements ClientInterface
 		$code = $details[Config::IARD_CODE];
 		$body = $details[Config::IARD_BODY];
 
-		// On success return output.
-		if (ApiHelpers::isSuccessResponse($code) && \is_array($body)) {
-			return $body;
+		if (!ApiHelpers::isSuccessResponse($code) || !\is_array($body)) {
+			return [];
 		}
 
-		return [];
+		$output = [];
+
+		// Anything the item building and param mapping rely on is checked here, once.
+		foreach ($body as $property) {
+			if (!\is_array($property) || !\is_string($property['name'] ?? null)) {
+				continue;
+			}
+
+			if (($property['type'] ?? '') === 'set') {
+				$entries = \is_array($property['entries'] ?? null) ? $property['entries'] : [];
+
+				$property['entries'] = \array_values(\array_filter(
+					$entries,
+					static fn(mixed $entry): bool => \is_array($entry) && isset($entry['bit']) && \is_numeric($entry['bit'])
+				));
+			}
+
+			$output[] = $property;
+		}
+
+		return $output;
 	}
 
 	/**
@@ -530,10 +597,12 @@ class SpotlerClient implements ClientInterface
 	 * @param array<string, array<string, mixed>> $properties Mail+ contact properties by name.
 	 * @param array<string, bool> $formFields Form field names => visibility.
 	 * @param string $permissionProperty Property of the selected item, set only from the item.
+	 * @param string $formId Form ID, used for the field error labels.
+	 * @param array<string, string> $fieldErrors Filled with field name => error message for values Mail+ cannot take as they are.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function prepareParams(array $params, array $properties, array $formFields, string $permissionProperty): array
+	private function prepareParams(array $params, array $properties, array $formFields, string $permissionProperty, string $formId, array &$fieldErrors): array
 	{
 		// Remove unnecessary params.
 		$params = GeneralHelpers::removeUnnecessaryParamFields($params);
@@ -589,11 +658,20 @@ class SpotlerClient implements ClientInterface
 				continue;
 			}
 
-			$output[$name] = match ($type) {
-				'int' => (int) $value,
-				'money' => (float) $value,
-				default => $value,
-			};
+			if ($type === 'int') {
+				$number = \is_numeric($value) ? (float) $value : \NAN;
+
+				// (int) would silently turn `1.5` into `1`.
+				if (!\is_finite($number) || \floor($number) !== $number) {
+					$fieldErrors[$name] = Labels::getLabel(Labels::LABEL_VALIDATION_NUMBER, $formId);
+					continue;
+				}
+
+				$output[$name] = (int) $number;
+				continue;
+			}
+
+			$output[$name] = $type === 'money' ? (float) $value : $value;
 		}
 
 		return $output;
