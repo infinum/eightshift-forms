@@ -662,8 +662,8 @@ class SpotlerClient implements ClientInterface
 				// Exact integers only: a float round trip would accept `1.0000000000000001` and shift values above 2^53.
 				$number = \is_int($value) ? $value : false;
 
-				// A number field accepts `007`, which FILTER_VALIDATE_INT rejects unless the zeros are stripped.
-				if (\is_string($value) && \preg_match('/^\s*([+-]?)0*(\d+)\s*$/', $value, $matches) === 1) {
+				// A number field submits what was typed, such as `007` or `3.0`, which FILTER_VALIDATE_INT rejects as is.
+				if (\is_string($value) && \preg_match('/^\s*([+-]?)0*(\d+)(?:\.0+)?\s*$/', $value, $matches) === 1) {
 					$number = \filter_var($matches[1] . $matches[2], \FILTER_VALIDATE_INT);
 				}
 
