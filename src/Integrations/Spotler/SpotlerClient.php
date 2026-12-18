@@ -659,15 +659,9 @@ class SpotlerClient implements ClientInterface
 			}
 
 			if ($type === 'int') {
-				// Exact integers only: a float round trip would accept `1.0000000000000001` and shift values above 2^53.
-				$number = \is_int($value) ? $value : false;
+				$number = $this->getExactInteger($value);
 
-				// A number field submits what was typed, such as `007` or `3.0`, which FILTER_VALIDATE_INT rejects as is.
-				if (\is_string($value) && \preg_match('/^\s*([+-]?)0*(\d+)(?:\.0+)?\s*$/', $value, $matches) === 1) {
-					$number = \filter_var($matches[1] . $matches[2], \FILTER_VALIDATE_INT);
-				}
-
-				if ($number === false) {
+				if ($number === null) {
 					$fieldErrors[$name] = Labels::getLabel(Labels::LABEL_VALIDATION_NUMBER, $formId);
 					continue;
 				}
@@ -680,6 +674,72 @@ class SpotlerClient implements ClientInterface
 		}
 
 		return $output;
+	}
+
+	/**
+	 * Return the integer a submitted value stands for, or null when it is not exactly one.
+	 *
+	 * A number field submits what was typed (`007`, `3.0`, `1e3`), and the form validator accepts any numeric string.
+	 * The digits are shifted as text, because a float round trip would accept `1.0000000000000001` and change values above 2^53.
+	 *
+	 * @param mixed $value Submitted value.
+	 */
+	private function getExactInteger(mixed $value): ?int
+	{
+		if (\is_int($value)) {
+			return $value;
+		}
+
+		if (\is_float($value)) {
+			// (float) PHP_INT_MAX is 2^63, the first float outside the int range.
+			return \is_finite($value) && \floor($value) === $value && $value >= \PHP_INT_MIN && $value < (float) \PHP_INT_MAX ? (int) $value : null;
+		}
+
+		if (!\is_string($value) || \preg_match('/^\s*([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?)(\d+))?\s*$/', $value, $matches) !== 1) {
+			return null;
+		}
+
+		$whole = $matches[2];
+		$fraction = $matches[3] ?? '';
+
+		if ($whole === '' && $fraction === '') {
+			return null;
+		}
+
+		$digits = \ltrim($whole . $fraction, '0');
+
+		if ($digits === '') {
+			return 0;
+		}
+
+		$exponentDigits = \ltrim($matches[5] ?? '', '0');
+
+		// Any exponent this long moves a nonzero digit out of the int range or into the fraction.
+		if (\strlen($exponentDigits) > 4) {
+			return null;
+		}
+
+		$exponent = (int) $exponentDigits * (($matches[4] ?? '') === '-' ? -1 : 1) - \strlen($fraction);
+
+		if ($exponent > 0) {
+			if (\strlen($digits) + $exponent > 19) {
+				return null;
+			}
+
+			$digits .= \str_repeat('0', $exponent);
+		} elseif ($exponent < 0) {
+			$cut = -$exponent;
+
+			if ($cut >= \strlen($digits) || \trim(\substr($digits, -$cut), '0') !== '') {
+				return null;
+			}
+
+			$digits = \substr($digits, 0, -$cut);
+		}
+
+		$number = \filter_var($matches[1] . $digits, \FILTER_VALIDATE_INT);
+
+		return $number === false ? null : $number;
 	}
 
 	/**
