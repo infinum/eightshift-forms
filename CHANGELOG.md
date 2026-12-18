@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## [11.1.0]
+
+### Added
+
+- Added the Spotler Mail+ integration for newsletter signups. Each form subscribes contacts to the Mail+ permission selected in the editor, and its fields are built from the account's contact properties. Set the consumer key and secret in the Spotler Mail+ global settings or with the `ES_API_KEY_SPOTLER` and `ES_API_SECRET_SPOTLER` constants.
+
+### Fixed
+
+- Saved integration API keys and secrets are no longer included in the settings page. Leave the field blank to keep the saved value, or enter a new value to replace it.
+- ActiveCampaign, Goodbits, Greenhouse, HubSpot, Mailchimp, MailerLite, Moments, Talentlyft and Workable forms now show the block appender in the editor, and it inserts blocks into the form. Without a synced form they show the "Select a form in the sidebar" placeholder.
+- A form submission skipped by the "Deactivate integration" setting now always goes to the fallback email when fallback is enabled, even if the integration's success logging flag is off.
+
 ## [11.0.0]
 
 ### Changed
@@ -2149,6 +2161,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 - Initial production release.
 
+[11.1.0]: https://github.com/infinum/eightshift-forms/compare/11.0.0...11.1.0
 [11.0.0]: https://github.com/infinum/eightshift-forms/compare/10.8.0...11.0.0
 [10.8.0]: https://github.com/infinum/eightshift-forms/compare/10.7.2...10.8.0
 [10.7.2]: https://github.com/infinum/eightshift-forms/compare/10.7.1...10.7.2

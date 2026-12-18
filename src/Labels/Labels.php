@@ -27,6 +27,7 @@ use EightshiftForms\Integrations\Jira\SettingsJira;
 use EightshiftForms\Integrations\Mailchimp\SettingsMailchimp;
 use EightshiftForms\Integrations\Mailer\SettingsMailer;
 use EightshiftForms\Integrations\Mailerlite\SettingsMailerlite;
+use EightshiftForms\Integrations\Spotler\SettingsSpotler;
 use EightshiftForms\Integrations\Moments\SettingsMoments;
 use EightshiftForms\Integrations\Nationbuilder\SettingsNationbuilder;
 use EightshiftForms\Integrations\Pardot\SettingsPardot;
@@ -215,6 +216,11 @@ class Labels
 	public const LABEL_MAILERLITE_INTEGRATION_ERROR = 'mailerliteIntegrationError';
 	public const LABEL_MAILERLITE_SUCCESS = 'mailerliteSuccess';
 
+	public const LABEL_SPOTLER_MISSING_CONFIG = 'spotlerMissingConfig';
+	public const LABEL_SPOTLER_BAD_REQUEST_ERROR = 'spotlerBadRequestError';
+	public const LABEL_SPOTLER_INTEGRATION_ERROR = 'spotlerIntegrationError';
+	public const LABEL_SPOTLER_SUCCESS = 'spotlerSuccess';
+
 	public const LABEL_MIGRATION_TYPE_NOT_FOUND = 'migrationTypeNotFound';
 	public const LABEL_MIGRATION_SUCCESS = 'migrationSuccess';
 
@@ -348,6 +354,7 @@ class Labels
 		self::LABEL_MAILCHIMP_SUCCESS,
 		self::LABEL_HUBSPOT_SUCCESS,
 		self::LABEL_MAILERLITE_SUCCESS,
+		self::LABEL_SPOTLER_SUCCESS,
 		self::LABEL_GOODBITS_SUCCESS,
 		self::LABEL_CUSTOM_SUCCESS,
 		self::LABEL_ACTIVE_CAMPAIGN_SUCCESS,
@@ -1336,6 +1343,32 @@ class Labels
 				self::LABEL_MAILERLITE_SUCCESS => [
 					'type' => SettingsMailerlite::SETTINGS_TYPE_KEY,
 					'description' => \__('When Mailerlite integration submits the form successfully.', 'eightshift-forms'),
+					'output' => \__('The newsletter subscription was successful. Thank you!', 'eightshift-forms'),
+					'isActivityLogRecommended' => false,
+				],
+
+				// Spotler.
+				self::LABEL_SPOTLER_MISSING_CONFIG => [
+					'type' => SettingsSpotler::SETTINGS_TYPE_KEY,
+					'description' => \__('When Spotler Mail+ integration is not configured correctly, either globally or per form.', 'eightshift-forms'),
+					'output' => \__('This form is not configured correctly. Please get in touch with the website administrator to resolve this issue.', 'eightshift-forms'),
+					'isActivityLogRecommended' => true,
+				],
+				self::LABEL_SPOTLER_BAD_REQUEST_ERROR => [
+					'type' => SettingsSpotler::SETTINGS_TYPE_KEY,
+					'description' => \__('When Spotler Mail+ integration returns a bad request error.', 'eightshift-forms'),
+					'output' => \__('Something is not right with the subscription. Please check all the fields and try again.', 'eightshift-forms'),
+					'isActivityLogRecommended' => true,
+				],
+				self::LABEL_SPOTLER_INTEGRATION_ERROR => [
+					'type' => SettingsSpotler::SETTINGS_TYPE_KEY,
+					'description' => \__('When Spotler Mail+ integration returns an unhandled integration error.', 'eightshift-forms'),
+					'output' => \__('Something went wrong while submitting your form. Please try again.', 'eightshift-forms'),
+					'isActivityLogRecommended' => true,
+				],
+				self::LABEL_SPOTLER_SUCCESS => [
+					'type' => SettingsSpotler::SETTINGS_TYPE_KEY,
+					'description' => \__('When Spotler Mail+ integration submits the form successfully.', 'eightshift-forms'),
 					'output' => \__('The newsletter subscription was successful. Thank you!', 'eightshift-forms'),
 					'isActivityLogRecommended' => false,
 				],

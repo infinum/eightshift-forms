@@ -257,7 +257,7 @@ abstract class AbstractIntegrationFormSubmit extends AbstractBaseRoute
 				),
 			];
 
-			if ($this->shouldLogActivity($return)) {
+			if ($this->shouldSendSkippedFallback($return)) {
 				$this->getMailer()->sendTroubleshootingEmail(
 					$formDetails,
 					$return
@@ -368,6 +368,23 @@ abstract class AbstractIntegrationFormSubmit extends AbstractBaseRoute
 			false,
 			$this->getMailer()->getDebugKey($return)
 		);
+	}
+
+	/**
+	 * Check if a skipped integration submission should go to the fallback.
+	 *
+	 * The data is not sent anywhere else, so it is independent of the per-flag success logging.
+	 *
+	 * @param array<string, mixed> $return Return data.
+	 */
+	protected function shouldSendSkippedFallback(array $return): bool
+	{
+		$data = $return[AbstractBaseRoute::R_DATA] ?? [];
+		if (!empty($data[UtilsHelper::getStateResponseOutputKey('captchaSkipLogging')])) {
+			return false;
+		}
+
+		return (bool) \apply_filters(SettingsFallback::FILTER_SETTINGS_GLOBAL_IS_VALID_NAME, false);
 	}
 
 	/**

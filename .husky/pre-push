@@ -1,0 +1,2 @@
+#!/bin/sh
+caliber_rc=$?; if [ "$caliber_rc" -eq 0 ] && { [ "$(git config --local --type=bool --get caliber.checkOnPush 2>/dev/null)" = true ] || [ "$(git config --local --type=bool --get caliber.syncActivity 2>/dev/null)" = true ]; }; then caliber_hook="$(git rev-parse --git-common-dir)/caliber/hooks/pre-push"; if [ -x "$caliber_hook" ]; then "$caliber_hook" "$@" || true; else echo "Caliber: this hook ran no check or sync: this clone has no copy of Caliber's hook in its git directory (run /caliber:setup again)" >&2; fi; fi; (exit "$caliber_rc") # caliber:check-on-push

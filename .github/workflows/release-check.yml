@@ -1,0 +1,30 @@
+name: Release check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  versions:
+    name: Release versions
+    if: startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # The check compares against main and the existing tags.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check release versions
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: node .github/scripts/release.mjs check

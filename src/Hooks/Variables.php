@@ -56,6 +56,22 @@ class Variables
 	}
 
 	/**
+	 * Get API consumer key for Spotler.
+	 */
+	public static function getApiKeySpotler(): string
+	{
+		return \defined('ES_API_KEY_SPOTLER') ? \ES_API_KEY_SPOTLER : '';
+	}
+
+	/**
+	 * Get API consumer secret for Spotler.
+	 */
+	public static function getApiSecretSpotler(): string
+	{
+		return \defined('ES_API_SECRET_SPOTLER') ? \ES_API_SECRET_SPOTLER : '';
+	}
+
+	/**
 	 * Get API Key for Goodbits.
 	 *
 	 * @return string|array<string, mixed>
