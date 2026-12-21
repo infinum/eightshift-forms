@@ -3,9 +3,14 @@ const { relative } = require('node:path');
 
 // PHPStan stops with "No files found to analyse" when every path it gets is excluded, so read its own exclusions.
 const phpstanExcludedDirs = (() => {
-	const block = readFileSync('phpstan.neon.dist', 'utf8').match(/^\texcludePaths:\n((?:\t\t- .*\n)+)/m);
+	const block = readFileSync('phpstan.neon.dist', 'utf8').match(/^\s*excludePaths:\r?\n((?:\s+- .*\r?\n)+)/m);
+	const dirs = [...(block?.[1] ?? '').matchAll(/- \*\/([^/*]+)\/\*\s*$/gm)].map(([, dir]) => dir);
 
-	return [...(block?.[1] ?? '').matchAll(/- \*\/([^/*]+)\/\*$/gm)].map(([, dir]) => dir);
+	if (dirs.length === 0) {
+		throw new Error('lint-staged.config.js: no `*/<dir>/*` entries found under excludePaths in phpstan.neon.dist.');
+	}
+
+	return dirs;
 })();
 
 // lint-staged splits commands with string-argv, not a shell, so quotes cannot be escaped inside a quoted path.
