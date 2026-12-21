@@ -8,7 +8,8 @@ const phpstanExcludedDirs = (() => {
 	return [...(block?.[1] ?? '').matchAll(/- \*\/([^/*]+)\/\*$/gm)].map(([, dir]) => dir);
 })();
 
-const quote = (file) => `'${file.replaceAll("'", "'\\''")}'`;
+// lint-staged splits commands with string-argv, not a shell, so quotes cannot be escaped inside a quoted path.
+const quote = (file) => (file.includes("'") ? `"${file}"` : `'${file}'`);
 
 const isAnalysedByPhpstan = (file) => !relative(process.cwd(), file).split('/').some((dir) => phpstanExcludedDirs.includes(dir));
 
