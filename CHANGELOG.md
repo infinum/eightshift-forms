@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## [11.1.1]
+
+### Added
+
+- Spotler Mail+ E2E tests for integer precision: a large integer such as `9007199254740993` must reach Mail+ unchanged, and `1.0000000000000001` must fail with a field error without calling Mail+.
+
+### Fixed
+
+- Spotler Mail+ integer fields now accept only whole numbers and send them exactly. Values like `1.0000000000000001` are rejected instead of being rounded, and large integers are no longer changed in transit. Input such as `007` or `3.0` is still sent as `7` and `3`.
+
 ## [11.1.0]
 
 ### Added
@@ -2161,6 +2171,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 - Initial production release.
 
+[11.1.1]: https://github.com/infinum/eightshift-forms/compare/11.1.0...11.1.1
 [11.1.0]: https://github.com/infinum/eightshift-forms/compare/11.0.0...11.1.0
 [11.0.0]: https://github.com/infinum/eightshift-forms/compare/10.8.0...11.0.0
 [10.8.0]: https://github.com/infinum/eightshift-forms/compare/10.7.2...10.8.0
