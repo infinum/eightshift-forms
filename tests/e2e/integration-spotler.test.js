@@ -51,6 +51,25 @@ const buildMultipart = (parts, boundary) => {
 	return `${body.join('')}--${boundary}--\r\n`;
 };
 
+/**
+ * Submit the hidden `age` field with a value typed as is, bypassing the browser number input.
+ *
+ * @param {import('@playwright/test').Page} page - The page instance.
+ * @param {string} age - Value to submit.
+ */
+const routeAgeValue = async (page, age) => {
+	await page.route(`**${SUBMIT_URL}`, async (route) => {
+		const submitRequest = route.request();
+		const boundary = submitRequest.headers()['content-type'].split('boundary=')[1];
+		const parts = parseMultipart(submitRequest.postData(), boundary).filter(({ name }) => name !== 'age');
+		const template = parts.find(({ name }) => name === 'firstName').value;
+
+		parts.push({ name: 'age', value: { ...template, name: 'age', value: age, typeCustom: 'number' } });
+
+		await route.continue({ postData: buildMultipart(parts, boundary) });
+	});
+};
+
 const fillValidSubscription = async (page, email = 'jane@example.com') => {
 	await populateInput(page, 'email', email);
 	await populateInput(page, 'firstName', 'Jane');
@@ -169,6 +188,33 @@ test.describe('Spotler Mail+ integration tests', () => {
 		expect(subscribeCalls).toHaveLength(1);
 		expect(subscribeCalls[0].body.properties.interests).toBeUndefined();
 		expect(subscribeCalls[0].body.properties.newsletters).toEqual([{ bit: 1, enabled: true }]);
+	});
+
+	test('sends integers above 2^53 without rounding', async ({ page, request }) => {
+		await openUrl(page, URL);
+		await fillValidSubscription(page);
+		await routeAgeValue(page, '9007199254740993');
+
+		const { responseData } = await submitFormAction(page, SUBMIT_URL);
+
+		expect(responseData.status).toBe('success');
+
+		const subscribeCalls = getSubscribeCalls(await getMockLog(request));
+
+		expect(subscribeCalls).toHaveLength(1);
+		expect(subscribeCalls[0].rawBody).toMatch(/"age":9007199254740993[,}]/);
+	});
+
+	test('rejects a decimal that rounds to an integer without posting to Mail+', async ({ page, request }) => {
+		await openUrl(page, URL);
+		await fillValidSubscription(page);
+		await routeAgeValue(page, '1.0000000000000001');
+
+		const { responseData } = await submitFormAction(page, SUBMIT_URL);
+
+		expect(responseData.status).toBe('error');
+		expect(Object.keys(responseData.data.validation)).toEqual(['age']);
+		expect(getSubscribeCalls(await getMockLog(request))).toHaveLength(0);
 	});
 
 	test('requests the contact properties once on a cold cache', async ({ page, request }) => {

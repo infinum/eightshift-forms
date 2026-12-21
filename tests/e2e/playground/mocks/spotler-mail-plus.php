@@ -139,7 +139,8 @@ function esE2eSpotlerMockResponse(int $code, mixed $body = null): array
 		$method = \strtoupper((string) ($args['method'] ?? 'GET'));
 		$path = (string) \wp_parse_url($url, \PHP_URL_PATH);
 		$headers = \is_array($args['headers'] ?? null) ? $args['headers'] : [];
-		$body = \is_string($args['body'] ?? null) ? \json_decode($args['body'], true) : null;
+		$rawBody = \is_string($args['body'] ?? null) ? $args['body'] : null;
+		$body = $rawBody === null ? null : \json_decode($rawBody, true);
 		$signatureValid = esE2eSpotlerMockIsSignatureValid($method, $url, (string) ($headers['Authorization'] ?? ''));
 
 		$log = \get_option(ES_E2E_SPOTLER_MOCK_LOG, []);
@@ -148,6 +149,8 @@ function esE2eSpotlerMockResponse(int $code, mixed $body = null): array
 			'method' => $method,
 			'path' => $path,
 			'body' => $body,
+			// JSON.parse rounds integers above 2^53, so tests compare large values against the text sent.
+			'rawBody' => $rawBody,
 			'signatureValid' => $signatureValid,
 		];
 		\update_option(ES_E2E_SPOTLER_MOCK_LOG, $log, false);
