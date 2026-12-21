@@ -6,7 +6,7 @@
  * Description: Eightshift Forms is a complete form builder plugin that utilizes modern Block editor features with multiple third-party integrations, bringing your project to a new level.
  * Author: WordPress team @Infinum
  * Author URI: https://eightshift.com/
- * Version: 11.1.1
+ * Version: 11.1.2
  * Requires at least: 7.0
  * Requires PHP: 8.4
  * Text Domain: eightshift-forms
