@@ -6,6 +6,10 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ## [11.1.1]
 
+### Added
+
+- Spotler Mail+ E2E tests for integer precision: a large integer such as `9007199254740993` must reach Mail+ unchanged, and `1.0000000000000001` must fail with a field error without calling Mail+.
+
 ### Fixed
 
 - Spotler Mail+ integer fields now accept only whole numbers and send them exactly. Values like `1.0000000000000001` are rejected instead of being rounded, and large integers are no longer changed in transit. Input such as `007` or `3.0` is still sent as `7` and `3`.
