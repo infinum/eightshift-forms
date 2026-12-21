@@ -54,10 +54,5 @@
 		"tailwindcss": "^4.3.5",
 		"tailwindcss-motion": "^1.1.1",
 		"tailwindcss-react-aria-components": "^2.2.0"
-	},
-	"lint-staged": {
-		"*.js": "bun lintJs",
-		"*.css": "bun lintStyle",
-		"*.php": "composer test"
 	}
 }
