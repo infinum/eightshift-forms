@@ -24,6 +24,8 @@ const ES_E2E_SPOTLER_MOCK_REJECTED_EMAIL = 'rejected@example.com';
 /**
  * Contact properties returned by the mock account.
  *
+ * As in Mail+, only `permissions` holds permissions; the other `set` properties are multiple choice fields.
+ *
  * @return array<int, array<string, mixed>>
  */
 function esE2eSpotlerMockProperties(): array
@@ -33,9 +35,9 @@ function esE2eSpotlerMockProperties(): array
 		['name' => 'firstName', 'type' => 'string', 'description' => 'First name'],
 		['name' => 'age', 'type' => 'int', 'description' => 'Age'],
 		[
-			'name' => 'newsletters',
+			'name' => 'permissions',
 			'type' => 'set',
-			'description' => 'Newsletters',
+			'description' => 'Permissions',
 			'entries' => [
 				['bit' => 1, 'description' => 'Audience HR', 'rank' => 1],
 				['bit' => 2, 'description' => 'Audience SI', 'rank' => 2],
