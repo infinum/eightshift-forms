@@ -13,10 +13,11 @@ const phpstanExcludedDirs = (() => {
 	return dirs;
 })();
 
-// lint-staged splits commands with string-argv, not a shell, so quotes cannot be escaped inside a quoted path.
-const quote = (file) => (file.includes("'") ? `"${file}"` : `'${file}'`);
+// lint-staged splits commands with string-argv, which has no backslash escapes but joins adjacent quoted runs,
+// so an apostrophe closes the single-quoted run and is added as its own double-quoted run.
+const quote = (file) => `'${file.replaceAll("'", `'"'"'`)}'`;
 
-const isAnalysedByPhpstan = (file) => !relative(process.cwd(), file).split('/').some((dir) => phpstanExcludedDirs.includes(dir));
+const isAnalysedByPhpstan = (file) => !relative(process.cwd(), file).split(/[\\/]/).some((dir) => phpstanExcludedDirs.includes(dir));
 
 module.exports = {
 	'*.js': 'bun lintJs',
