@@ -39,6 +39,11 @@ class SpotlerClient implements ClientInterface
 	public const CACHE_SPOTLER_ITEMS_TRANSIENT_NAME = 'es_spotler_items_cache';
 
 	/**
+	 * Contact property that holds the account's permissions. Every other `set` property is a multiple choice field.
+	 */
+	private const string PERMISSIONS_PROPERTY = 'permissions';
+
+	/**
 	 * Cache entry holding the hash of the consumer key the items were fetched with.
 	 */
 	private const string CACHE_ACCOUNT_KEY = 'spotlerAccount';
@@ -51,7 +56,7 @@ class SpotlerClient implements ClientInterface
 	/**
 	 * Return items.
 	 *
-	 * Every entry of every `set` property is one item. Item ID is built from the property name
+	 * Every entry of the `permissions` property is one item. Item ID is built from the property name
 	 * and the entry bit joined with the global delimiter.
 	 *
 	 * @param bool $hideUpdateTime Determine if update time will be in the output or not.
@@ -94,43 +99,30 @@ class SpotlerClient implements ClientInterface
 		if (!$output) {
 			$properties = $this->getSpotlerProperties();
 
-			$sets = \array_filter(
+			// An item of another `set` property would subscribe the contact without any permission.
+			$permissions = \array_find(
 				$properties,
-				static fn(mixed $property): bool => \is_array($property) && ($property['type'] ?? '') === 'set' && !empty($property['entries'])
+				static fn(array $property): bool => $property['name'] === self::PERMISSIONS_PROPERTY && ($property['type'] ?? '') === 'set'
 			);
 
-			// Prefix the label with the property description only if there is more than one permission property.
-			$usePrefix = \count($sets) > 1;
+			$entries = $permissions['entries'] ?? [];
 
-			foreach ($sets as $property) {
-				$propertyName = \sanitize_text_field((string) ($property['name'] ?? ''));
+			\usort(
+				$entries,
+				static fn(array $a, array $b): int => (int) ($a['rank'] ?? 0) <=> (int) ($b['rank'] ?? 0)
+			);
 
-				if ($propertyName === '') {
-					continue;
-				}
+			foreach ($entries as $entry) {
+				$bit = (int) $entry['bit'];
+				$id = self::PERMISSIONS_PROPERTY . Config::DELIMITER . $bit;
 
-				$propertyLabel = (string) (($property['description'] ?? '') ?: $propertyName);
-
-				$entries = $property['entries'];
-
-				\usort(
-					$entries,
-					static fn(array $a, array $b): int => (int) ($a['rank'] ?? 0) <=> (int) ($b['rank'] ?? 0)
-				);
-
-				foreach ($entries as $entry) {
-					$bit = (int) $entry['bit'];
-					$id = $propertyName . Config::DELIMITER . $bit;
-					$entryLabel = (string) (($entry['description'] ?? '') ?: $bit);
-
-					$output[$id] = [
-						'id' => $id,
-						'title' => $usePrefix ? "{$propertyLabel}: {$entryLabel}" : $entryLabel,
-						'property' => $propertyName,
-						'bit' => $bit,
-						'fields' => [],
-					];
-				}
+				$output[$id] = [
+					'id' => $id,
+					'title' => (string) (($entry['description'] ?? '') ?: $bit),
+					'property' => self::PERMISSIONS_PROPERTY,
+					'bit' => $bit,
+					'fields' => [],
+				];
 			}
 
 			if ($output !== []) {

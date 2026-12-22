@@ -4,7 +4,7 @@ key: spotler-mail-integration
 kind: brief
 title: Spotler Mail+ integration
 status: in_review
-version: 2
+version: 3
 parent: null
 type: Brief
 description: "Adds a Spotler Mail+ newsletter integration to Eightshift Forms: permissions as items, contact properties as fields, subscribe on submit."
@@ -21,7 +21,7 @@ The integration follows the existing builder integrations (Mailerlite as the lea
 
 Mail+ REST API (`https://restapi.mailplus.nl/integrationservice`, Swagger at `/api-docs`):
 - Auth: one-legged OAuth 1.0a, HMAC-SHA1, signed with the consumer key and secret only (empty token).
-- Items: `GET /contact/properties/list`. Every entry of every `set` property is one selectable item (description as label, property name and bit as value).
+- Items: `GET /contact/properties/list`. Every entry of the `permissions` property is one selectable item (description as label, property name and bit as value). Mail+ keeps permissions in that one property; every other `set` property is a multiple choice contact field.
 - Fields: the same call. Property types map to Forms fields (email, string, postcode, int, money, date, birthdate, dateTime, mobNr, gender, set).
 - Submit: `POST /subscription/subscribe` with `properties` (email, mapped fields, the chosen permission as `[{bit, enabled: true}]`). It needs no `externalId` and merges by e-mail through the account's duplicate rules.
 - Test API: `GET /contact/properties/list` (read-only, no parameters).
@@ -37,7 +37,7 @@ Mail+ REST API (`https://restapi.mailplus.nl/integrationservice`, Swagger at `/a
 
 ## Success checks
 - **AC-1** With valid credentials, the Spotler global settings page saves them and the Test API action reports success; invalid credentials report a failure without exposing the secret.
-- **AC-2** The Spotler block's item picker lists every entry of the account's `set` properties, labelled by its description.
+- **AC-2** The Spotler block's item picker lists every entry of the account's `permissions` property, labelled by its description, and no entry of any other `set` property.
 - **AC-3** Syncing a Spotler form creates an e-mail field (required, always visible) followed by one field per supported contact property, non-email fields hidden by default, and a submit button.
 - **AC-4** Submitting the form sends `POST /subscription/subscribe` with the e-mail, the mapped field values and the chosen permission bit enabled; a 204 returns the standard success response and fires the `submitSuccess` action.
 - **AC-5** A 400 `Email is invalid` or `INVALID_PROPERTY` response shows a field or form validation error instead of a generic failure; other errors use the integration error label and the existing fallback e-mail flow.
