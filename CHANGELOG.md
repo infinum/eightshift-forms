@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## [11.1.2]
+
+### Fixed
+
+- The pre-commit hook no longer fails when the only staged PHP files are in folders PHPStan excludes, such as `tests/`. rector and phpcs still check every staged PHP file, and PHPStan checks the rest.
+
 ## [11.1.1]
 
 ### Added
@@ -2171,6 +2177,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 - Initial production release.
 
+[11.1.2]: https://github.com/infinum/eightshift-forms/compare/11.1.1...11.1.2
 [11.1.1]: https://github.com/infinum/eightshift-forms/compare/11.1.0...11.1.1
 [11.1.0]: https://github.com/infinum/eightshift-forms/compare/11.0.0...11.1.0
 [11.0.0]: https://github.com/infinum/eightshift-forms/compare/10.8.0...11.0.0

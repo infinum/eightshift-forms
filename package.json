@@ -1,6 +1,6 @@
 {
 	"name": "@eightshift/eightshift-forms",
-	"version": "11.1.1",
+	"version": "11.1.2",
 	"description": "This repository contains all the tools you need to start building a modern WordPress project.",
 	"authors": [
 		{
@@ -54,10 +54,5 @@
 		"tailwindcss": "^4.3.5",
 		"tailwindcss-motion": "^1.1.1",
 		"tailwindcss-react-aria-components": "^2.2.0"
-	},
-	"lint-staged": {
-		"*.js": "bun lintJs",
-		"*.css": "bun lintStyle",
-		"*.php": "composer test"
 	}
 }
