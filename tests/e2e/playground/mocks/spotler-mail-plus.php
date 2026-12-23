@@ -214,7 +214,7 @@ function esE2eSpotlerMockResponse(int $code, mixed $body = null): array
 
 					\update_option(ES_E2E_SPOTLER_MOCK_LOG, [], false);
 					\update_option(ES_E2E_SPOTLER_MOCK_MODE, $mode, false);
-					\delete_transient('es_spotler_items_cache');
+					\delete_transient(\EightshiftForms\Integrations\Spotler\SpotlerClient::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME);
 
 					return ['mode' => $mode];
 				},
