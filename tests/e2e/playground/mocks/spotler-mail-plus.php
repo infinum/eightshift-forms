@@ -9,7 +9,8 @@
  *
  * Endpoints for tests:
  * - GET  /wp-json/es-e2e/v1/spotler-mock         Recorded requests.
- * - POST /wp-json/es-e2e/v1/spotler-mock/reset   Clear the log and cache; optional `mode`: `default` or `properties-fail`.
+ * - POST /wp-json/es-e2e/v1/spotler-mock/reset   Clear the log and cache; optional `mode`: `default`, `properties-fail`
+ *                                                or `permission-removed`.
  *
  * @package EightshiftForms\Tests
  */
@@ -20,15 +21,18 @@ const ES_E2E_SPOTLER_MOCK_HOST = 'restapi.mailplus.nl';
 const ES_E2E_SPOTLER_MOCK_LOG = 'es_e2e_spotler_mock_log';
 const ES_E2E_SPOTLER_MOCK_MODE = 'es_e2e_spotler_mock_mode';
 const ES_E2E_SPOTLER_MOCK_REJECTED_EMAIL = 'rejected@example.com';
+const ES_E2E_SPOTLER_MOCK_MODES = ['properties-fail', 'permission-removed'];
 
 /**
  * Contact properties returned by the mock account.
  *
  * As in Mail+, only `permissions` holds permissions; the other `set` properties are multiple choice fields.
  *
+ * @param bool $withFormPermission False drops the permission the test form is saved with (`permissions---1`).
+ *
  * @return array<int, array<string, mixed>>
  */
-function esE2eSpotlerMockProperties(): array
+function esE2eSpotlerMockProperties(bool $withFormPermission = true): array
 {
 	return [
 		['name' => 'email', 'type' => 'email', 'description' => 'Email'],
@@ -39,7 +43,7 @@ function esE2eSpotlerMockProperties(): array
 			'type' => 'set',
 			'description' => 'Permissions',
 			'entries' => [
-				['bit' => 1, 'description' => 'Audience HR', 'rank' => 1],
+				...($withFormPermission ? [['bit' => 1, 'description' => 'Audience HR', 'rank' => 1]] : []),
 				['bit' => 2, 'description' => 'Audience SI', 'rank' => 2],
 			],
 		],
@@ -162,11 +166,13 @@ function esE2eSpotlerMockResponse(int $code, mixed $body = null): array
 		}
 
 		if ($method === 'GET' && \str_ends_with($path, '/contact/properties/list')) {
-			if (\get_option(ES_E2E_SPOTLER_MOCK_MODE) === 'properties-fail') {
+			$mode = \get_option(ES_E2E_SPOTLER_MOCK_MODE);
+
+			if ($mode === 'properties-fail') {
 				return esE2eSpotlerMockResponse(500, ['errorType' => 'INTERNAL_ERROR', 'message' => 'Unavailable']);
 			}
 
-			return esE2eSpotlerMockResponse(200, esE2eSpotlerMockProperties());
+			return esE2eSpotlerMockResponse(200, esE2eSpotlerMockProperties($mode !== 'permission-removed'));
 		}
 
 		if ($method === 'POST' && \str_ends_with($path, '/subscription/subscribe')) {
@@ -203,7 +209,8 @@ function esE2eSpotlerMockResponse(int $code, mixed $body = null): array
 				'methods' => 'POST',
 				'permission_callback' => '__return_true',
 				'callback' => static function (WP_REST_Request $request): array {
-					$mode = $request->get_param('mode') === 'properties-fail' ? 'properties-fail' : 'default';
+					$mode = $request->get_param('mode');
+					$mode = \in_array($mode, ES_E2E_SPOTLER_MOCK_MODES, true) ? $mode : 'default';
 
 					\update_option(ES_E2E_SPOTLER_MOCK_LOG, [], false);
 					\update_option(ES_E2E_SPOTLER_MOCK_MODE, $mode, false);
