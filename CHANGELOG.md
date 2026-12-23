@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## [11.1.3]
+
+### Fixed
+
+- The Spotler Mail+ form picker now lists only the account's permissions. It used to list the options of every multiple choice contact field too, and a form set to one of those saved the contact without a newsletter permission. A form still set to such an option fails on submit until a permission is selected for it.
+
 ## [11.1.2]
 
 ### Fixed
@@ -2177,6 +2183,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 - Initial production release.
 
+[11.1.3]: https://github.com/infinum/eightshift-forms/compare/11.1.2...11.1.3
 [11.1.2]: https://github.com/infinum/eightshift-forms/compare/11.1.1...11.1.2
 [11.1.1]: https://github.com/infinum/eightshift-forms/compare/11.1.0...11.1.1
 [11.1.0]: https://github.com/infinum/eightshift-forms/compare/11.0.0...11.1.0

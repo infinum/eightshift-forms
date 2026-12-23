@@ -470,7 +470,7 @@ Commenter avatars come from <a href="https://gravatar.com/" rel="nofollow ugc">G
 		<guid isPermaLink="false">http://127.0.0.1:9400/?post_type=eightshift-forms&#038;p=30</guid>
 		<description></description>
 		<content:encoded><![CDATA[<!-- wp:eightshift-forms/form-selector -->
-<!-- wp:eightshift-forms/spotler {"spotlerIntegrationId":"newsletters\u002d\u002d-1"} -->
+<!-- wp:eightshift-forms/spotler {"spotlerIntegrationId":"permissions\u002d\u002d-1"} -->
 <!-- wp:eightshift-forms/input {"inputInputFieldLabel":"Email","inputInputName":"email","inputInputType":"email","inputInputIsRequired":true,"inputInputTracking":"email","inputInputIsEmail":true,"inputInputDisabledOptions":["inputInputName","inputInputIsRequired","inputInputIsEmail"]} /-->
 
 <!-- wp:eightshift-forms/input {"inputInputFieldLabel":"First name","inputInputName":"firstName","inputInputTracking":"firstName","inputInputDisabledOptions":["inputInputName","inputInputType"],"inputInputSyncAttrsSkip":["inputInputFieldHidden"]} /-->

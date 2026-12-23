@@ -4,6 +4,7 @@ const { openUrl, submitFormAction, populateInput, populateCheckbox, getField, ge
 const URL = 'integration-spotler';
 const SUBMIT_URL = '/eightshift-forms/v1/submit/spotler';
 const MOCK_URL = '/wp-json/es-e2e/v1/spotler-mock';
+const ITEMS_URL = '/wp-json/eightshift-forms/v1/integration-items/spotler';
 
 // The Mail+ mock keeps its log in one WordPress option, so these tests must not run in parallel.
 test.describe.configure({ mode: 'serial' });
@@ -90,7 +91,21 @@ test.describe('Spotler Mail+ integration tests', () => {
 		await expect(await getField(page, 'interests')).toBeVisible();
 		await expect(await getField(page, 'age')).toBeHidden();
 		await expect(await getField(page, 'otherLists')).toBeHidden();
-		await expect(await getField(page, 'newsletters')).toHaveCount(0);
+		await expect(await getField(page, 'permissions')).toHaveCount(0);
+	});
+
+	test('offers only the entries of the permissions property as items', async ({ page }) => {
+		// The items route is for logged-in editors: the page visit logs the browser in, then core hands out a REST nonce.
+		await openUrl(page, URL);
+
+		const nonce = await (await page.request.get('/wp-admin/admin-ajax.php?action=rest-nonce')).text();
+		const response = await page.request.get(ITEMS_URL, { headers: { 'X-WP-Nonce': nonce } });
+
+		expect(response.ok()).toBe(true);
+		expect((await response.json()).data.integrationItems).toEqual([
+			{ label: 'Audience HR', value: 'permissions---1' },
+			{ label: 'Audience SI', value: 'permissions---2' },
+		]);
 	});
 
 	test('subscribes with the form permission and a valid OAuth signature', async ({ page, request }) => {
@@ -111,7 +126,7 @@ test.describe('Spotler Mail+ integration tests', () => {
 				email: 'jane@example.com',
 				firstName: 'Jane',
 				interests: [{ bit: 1, enabled: true }],
-				newsletters: [{ bit: 1, enabled: true }],
+				permissions: [{ bit: 1, enabled: true }],
 			},
 		});
 	});
@@ -138,7 +153,7 @@ test.describe('Spotler Mail+ integration tests', () => {
 				return part;
 			});
 
-			forged.push({ name: 'newsletters[0]', value: { ...checkbox, name: 'newsletters', value: '2', innerName: '2' } });
+			forged.push({ name: 'permissions[0]', value: { ...checkbox, name: 'permissions', value: '2', innerName: '2' } });
 			forged.push({ name: 'isAdmin', value: { name: 'isAdmin', value: 'yes', type: 'input', typeCustom: 'text', custom: '', innerName: '' } });
 
 			await route.continue({ postData: buildMultipart(forged, boundary) });
@@ -156,7 +171,7 @@ test.describe('Spotler Mail+ integration tests', () => {
 				email: 'jane@example.com',
 				firstName: 'Jane',
 				interests: [{ bit: 1, enabled: true }],
-				newsletters: [{ bit: 1, enabled: true }],
+				permissions: [{ bit: 1, enabled: true }],
 			},
 		});
 	});
@@ -187,7 +202,7 @@ test.describe('Spotler Mail+ integration tests', () => {
 
 		expect(subscribeCalls).toHaveLength(1);
 		expect(subscribeCalls[0].body.properties.interests).toBeUndefined();
-		expect(subscribeCalls[0].body.properties.newsletters).toEqual([{ bit: 1, enabled: true }]);
+		expect(subscribeCalls[0].body.properties.permissions).toEqual([{ bit: 1, enabled: true }]);
 	});
 
 	test('sends integers above 2^53 without rounding', async ({ page, request }) => {
@@ -246,6 +261,17 @@ test.describe('Spotler Mail+ integration tests', () => {
 
 	test('fails without subscribing when the contact properties are unavailable', async ({ page, request }) => {
 		await resetMock(request, 'properties-fail');
+		await openUrl(page, URL);
+		await fillValidSubscription(page);
+
+		const { responseData } = await submitFormAction(page, SUBMIT_URL);
+
+		expect(responseData.status).toBe('error');
+		expect(getSubscribeCalls(await getMockLog(request))).toHaveLength(0);
+	});
+
+	test('fails without subscribing when the form permission is no longer offered', async ({ page, request }) => {
+		await resetMock(request, 'permission-removed');
 		await openUrl(page, URL);
 		await fillValidSubscription(page);
 
