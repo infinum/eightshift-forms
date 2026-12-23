@@ -134,6 +134,9 @@ class SpotlerClient implements ClientInterface
 				$output[self::CACHE_PROPERTIES_KEY] = $properties;
 
 				\set_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME, $output, SettingsCache::CACHE_TRANSIENTS_TIMES['integration']);
+			} elseif ($properties !== []) {
+				// Nothing to cache without items, but a submit has to tell an account without permissions from a failed request.
+				$output[self::CACHE_PROPERTIES_KEY] = $properties;
 			}
 		}
 
