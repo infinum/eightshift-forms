@@ -35,8 +35,10 @@ class SpotlerClient implements ClientInterface
 
 	/**
 	 * Transient cache name for items.
+	 *
+	 * The suffix changes with the rules that build the items, so a list cached by an older version is never reused.
 	 */
-	public const CACHE_SPOTLER_ITEMS_TRANSIENT_NAME = 'es_spotler_items_cache';
+	public const CACHE_SPOTLER_ITEMS_TRANSIENT_NAME = 'es_spotler_items_cache_v2';
 
 	/**
 	 * Contact property that holds the account's permissions. Every other `set` property is a multiple choice field.
