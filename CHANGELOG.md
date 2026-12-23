@@ -8,7 +8,7 @@ This projects adheres to [Semantic Versioning](https://semver.org/) and [Keep a 
 
 ### Fixed
 
-- The Spotler Mail+ form picker now lists only the account's permissions. It used to list the options of every multiple choice contact field too, and a form set to one of those saved the contact without a newsletter permission. A form still set to such an option fails on submit until a permission is selected for it. The picker caches its list for up to an hour, so the change can take that long to show.
+- The Spotler Mail+ form picker now lists only the account's permissions. It used to list the options of every multiple choice contact field too, and a form set to one of those saved the contact without a newsletter permission. A form still set to such an option fails on submit until a permission is selected for it.
 
 ## [11.1.2]
 
