@@ -35,8 +35,15 @@ class SpotlerClient implements ClientInterface
 
 	/**
 	 * Transient cache name for items.
+	 *
+	 * The suffix changes with the rules that build the items, so a list cached by an older version is never reused.
 	 */
-	public const CACHE_SPOTLER_ITEMS_TRANSIENT_NAME = 'es_spotler_items_cache';
+	public const CACHE_SPOTLER_ITEMS_TRANSIENT_NAME = 'es_spotler_items_cache_v2';
+
+	/**
+	 * Contact property that holds the account's permissions. Every other `set` property is a multiple choice field.
+	 */
+	private const string PERMISSIONS_PROPERTY = 'permissions';
 
 	/**
 	 * Cache entry holding the hash of the consumer key the items were fetched with.
@@ -51,7 +58,7 @@ class SpotlerClient implements ClientInterface
 	/**
 	 * Return items.
 	 *
-	 * Every entry of every `set` property is one item. Item ID is built from the property name
+	 * Every entry of the `permissions` property is one item. Item ID is built from the property name
 	 * and the entry bit joined with the global delimiter.
 	 *
 	 * @param bool $hideUpdateTime Determine if update time will be in the output or not.
@@ -94,43 +101,30 @@ class SpotlerClient implements ClientInterface
 		if (!$output) {
 			$properties = $this->getSpotlerProperties();
 
-			$sets = \array_filter(
+			// An item of another `set` property would subscribe the contact without any permission.
+			$permissions = \array_find(
 				$properties,
-				static fn(mixed $property): bool => \is_array($property) && ($property['type'] ?? '') === 'set' && !empty($property['entries'])
+				static fn(array $property): bool => $property['name'] === self::PERMISSIONS_PROPERTY && ($property['type'] ?? '') === 'set'
 			);
 
-			// Prefix the label with the property description only if there is more than one permission property.
-			$usePrefix = \count($sets) > 1;
+			$entries = $permissions['entries'] ?? [];
 
-			foreach ($sets as $property) {
-				$propertyName = \sanitize_text_field((string) ($property['name'] ?? ''));
+			\usort(
+				$entries,
+				static fn(array $a, array $b): int => (int) ($a['rank'] ?? 0) <=> (int) ($b['rank'] ?? 0)
+			);
 
-				if ($propertyName === '') {
-					continue;
-				}
+			foreach ($entries as $entry) {
+				$bit = (int) $entry['bit'];
+				$id = self::PERMISSIONS_PROPERTY . Config::DELIMITER . $bit;
 
-				$propertyLabel = (string) (($property['description'] ?? '') ?: $propertyName);
-
-				$entries = $property['entries'];
-
-				\usort(
-					$entries,
-					static fn(array $a, array $b): int => (int) ($a['rank'] ?? 0) <=> (int) ($b['rank'] ?? 0)
-				);
-
-				foreach ($entries as $entry) {
-					$bit = (int) $entry['bit'];
-					$id = $propertyName . Config::DELIMITER . $bit;
-					$entryLabel = (string) (($entry['description'] ?? '') ?: $bit);
-
-					$output[$id] = [
-						'id' => $id,
-						'title' => $usePrefix ? "{$propertyLabel}: {$entryLabel}" : $entryLabel,
-						'property' => $propertyName,
-						'bit' => $bit,
-						'fields' => [],
-					];
-				}
+				$output[$id] = [
+					'id' => $id,
+					'title' => (string) (($entry['description'] ?? '') ?: $bit),
+					'property' => self::PERMISSIONS_PROPERTY,
+					'bit' => $bit,
+					'fields' => [],
+				];
 			}
 
 			if ($output !== []) {
@@ -142,6 +136,9 @@ class SpotlerClient implements ClientInterface
 				$output[self::CACHE_PROPERTIES_KEY] = $properties;
 
 				\set_transient(self::CACHE_SPOTLER_ITEMS_TRANSIENT_NAME, $output, SettingsCache::CACHE_TRANSIENTS_TIMES['integration']);
+			} elseif ($properties !== []) {
+				// Nothing to cache without items, but a submit has to tell an account without permissions from a failed request.
+				$output[self::CACHE_PROPERTIES_KEY] = $properties;
 			}
 		}
 
@@ -201,10 +198,10 @@ class SpotlerClient implements ClientInterface
 			}
 		}
 
-		$item = $this->getItem($itemId);
+		$items = $this->loadItems(true);
 
 		$properties = [];
-		foreach ($item['fields'] ?? [] as $property) {
+		foreach ($items[self::CACHE_PROPERTIES_KEY] ?? [] as $property) {
 			$properties[(string) ($property['name'] ?? '')] = $property;
 		}
 
@@ -215,6 +212,22 @@ class SpotlerClient implements ClientInterface
 				$itemId,
 				self::BASE_URL . '/contact/properties/list',
 				new WP_Error('spotler_properties_unavailable', 'Spotler Mail+ contact properties are unavailable.'),
+				Labels::LABEL_SPOTLER_INTEGRATION_ERROR
+			);
+		}
+
+		unset($items[self::CACHE_ACCOUNT_KEY], $items[self::CACHE_PROPERTIES_KEY]);
+
+		$item = $items[$itemId] ?? null;
+		$url = self::BASE_URL . '/subscription/subscribe';
+
+		// The properties loaded, so the cause is the form: its saved item is not a permission of the account.
+		if (!\is_array($item)) {
+			return $this->getErrorOutput(
+				$formDetails,
+				$itemId,
+				$url,
+				new WP_Error('spotler_permission_unavailable', 'Spotler Mail+ permission selected in the form is not available.'),
 				Labels::LABEL_SPOTLER_INTEGRATION_ERROR
 			);
 		}
@@ -231,8 +244,6 @@ class SpotlerClient implements ClientInterface
 				$fieldErrors
 			),
 		];
-
-		$url = self::BASE_URL . '/subscription/subscribe';
 
 		if ($fieldErrors !== []) {
 			return $this->getErrorOutput(
