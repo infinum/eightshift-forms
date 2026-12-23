@@ -269,4 +269,15 @@ test.describe('Spotler Mail+ integration tests', () => {
 		expect(responseData.status).toBe('error');
 		expect(getSubscribeCalls(await getMockLog(request))).toHaveLength(0);
 	});
+
+	test('fails without subscribing when the form permission is no longer offered', async ({ page, request }) => {
+		await resetMock(request, 'permission-removed');
+		await openUrl(page, URL);
+		await fillValidSubscription(page);
+
+		const { responseData } = await submitFormAction(page, SUBMIT_URL);
+
+		expect(responseData.status).toBe('error');
+		expect(getSubscribeCalls(await getMockLog(request))).toHaveLength(0);
+	});
 });

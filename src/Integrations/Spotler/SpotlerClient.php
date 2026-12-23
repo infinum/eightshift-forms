@@ -193,10 +193,10 @@ class SpotlerClient implements ClientInterface
 			}
 		}
 
-		$item = $this->getItem($itemId);
+		$items = $this->loadItems(true);
 
 		$properties = [];
-		foreach ($item['fields'] ?? [] as $property) {
+		foreach ($items[self::CACHE_PROPERTIES_KEY] ?? [] as $property) {
 			$properties[(string) ($property['name'] ?? '')] = $property;
 		}
 
@@ -207,6 +207,22 @@ class SpotlerClient implements ClientInterface
 				$itemId,
 				self::BASE_URL . '/contact/properties/list',
 				new WP_Error('spotler_properties_unavailable', 'Spotler Mail+ contact properties are unavailable.'),
+				Labels::LABEL_SPOTLER_INTEGRATION_ERROR
+			);
+		}
+
+		unset($items[self::CACHE_ACCOUNT_KEY], $items[self::CACHE_PROPERTIES_KEY]);
+
+		$item = $items[$itemId] ?? null;
+		$url = self::BASE_URL . '/subscription/subscribe';
+
+		// The properties loaded, so the cause is the form: its saved item is not a permission of the account.
+		if (!\is_array($item)) {
+			return $this->getErrorOutput(
+				$formDetails,
+				$itemId,
+				$url,
+				new WP_Error('spotler_permission_unavailable', 'Spotler Mail+ permission selected in the form is not available.'),
 				Labels::LABEL_SPOTLER_INTEGRATION_ERROR
 			);
 		}
@@ -223,8 +239,6 @@ class SpotlerClient implements ClientInterface
 				$fieldErrors
 			),
 		];
-
-		$url = self::BASE_URL . '/subscription/subscribe';
 
 		if ($fieldErrors !== []) {
 			return $this->getErrorOutput(
